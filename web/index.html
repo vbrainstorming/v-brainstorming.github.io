@@ -456,6 +456,11 @@ button { font: inherit; color: inherit; }
 .name-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .stack-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
 .stack-actions .btn { font-size: 14px; }
+.gardens-more { display: flex; gap: 8px; }
+.gardens-more .btn { flex: 1 1 0; font-size: 13.5px; }
+.info-list { display: flex; flex-direction: column; gap: 8px; text-align: left; font-size: 13.5px; line-height: 1.45; color: #d5e3e0; }
+.info-list b { color: var(--text); font-weight: 600; }
+.info-link { display: block; color: var(--accent); font-size: 13.5px; text-decoration: none; padding: 4px 0; }
 .intro-list { list-style: none; display: grid; gap: 8px; text-align: left; margin: 4px 0; }
 .intro-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 13px; line-height: 1.38; color: #d5e3e0; }
 .intro-list li > span:first-child { font-size: 22px; text-align: center; }
@@ -613,6 +618,10 @@ button { font: inherit; color: inherit; }
       <h2 class="gardens-title" id="gardens-title">Your gardens</h2>
       <div class="garden-list" id="garden-list"></div>
       <button class="btn btn-spawn" id="garden-new" type="button">🌱 Plant a new garden</button>
+      <div class="gardens-more">
+        <button class="btn btn-ghost" id="btn-about" type="button">About</button>
+        <button class="btn btn-ghost" id="btn-credits" type="button">Credits</button>
+      </div>
       <p class="fine" id="gardens-fine"></p>
     </div>
   </div>
@@ -627,6 +636,34 @@ button { font: inherit; color: inherit; }
         <button class="btn btn-ghost" id="nm-cancel" type="button">Cancel</button>
         <button class="btn btn-spawn" id="nm-ok" type="button">Plant it</button>
       </div>
+    </div>
+  </div>
+
+  <!-- About and Credits -->
+  <div class="modal" id="modal-about" role="dialog" aria-modal="true" aria-labelledby="ab-title">
+    <div class="card">
+      <div class="kicker">About</div>
+      <div class="big-emoji" aria-hidden="true">🌱</div>
+      <h2 id="ab-title">Flora Merge: Sanctuary Tycoon</h2>
+      <div class="info-list">
+        <span>A calm merge-and-grow game. Drag twin plants together, fill your Herbarium and grow the World Tree, then Rebloom and grow again, stronger.</span>
+        <span>Every garden is saved only on this phone. The game plays offline and collects nothing about you.</span>
+      </div>
+      <a class="info-link" id="ab-privacy" href="#" target="_blank" rel="noopener" hidden>Privacy policy ↗</a>
+      <p class="fine" id="ab-version"></p>
+      <div class="card-actions"><button class="btn btn-ghost" id="ab-close" type="button">Close</button></div>
+    </div>
+  </div>
+  <div class="modal" id="modal-credits" role="dialog" aria-modal="true" aria-labelledby="cr-title">
+    <div class="card">
+      <div class="kicker">Credits</div>
+      <h2 id="cr-title">Made by vbrainstorming</h2>
+      <div class="info-list">
+        <span><b>Plants:</b> drawn with your phone's own emoji.</span>
+        <span><b>Fonts:</b> Poppins by the Indian Type Foundry and Lora by Cyreal, both under the SIL Open Font License.</span>
+        <span><b>Sounds:</b> made in the game's own code.</span>
+      </div>
+      <div class="card-actions"><button class="btn btn-ghost" id="cr-close" type="button">Close</button></div>
     </div>
   </div>
 
@@ -2094,6 +2131,8 @@ window.addEventListener('pagehide', () => save(true));
 function handleBack() {
   if (modalStack.includes('modal-name')) { $('nm-cancel').click(); return true; }
   if (modalStack.includes('modal-garden')) { $('ga-close').click(); return true; }
+  if (modalStack.includes('modal-about')) { $('ab-close').click(); return true; }
+  if (modalStack.includes('modal-credits')) { $('cr-close').click(); return true; }
   if (modalStack.includes('modal-ad')) return true;
   if (modalStack.includes('modal-confirm')) { $('cf-cancel').click(); return true; }
   if (modalStack.includes('modal-discovery')) { $('disc-ok').click(); return true; }
@@ -2308,6 +2347,16 @@ $('ga-delete').addEventListener('click', async () => {
   if (NATIVE) backupNow();
 });
 $('btn-gardens').addEventListener('click', () => { Sfx.tap(); openGardens(true); });
+$('btn-about').addEventListener('click', () => {
+  const purl = BUILD && BUILD.privacyPolicyUrl;
+  $('ab-privacy').hidden = !purl;
+  if (purl) $('ab-privacy').href = purl;
+  setText('ab-version', 'Version ' + ((BUILD && BUILD.version) || WEB_VERSION));
+  Sfx.tap(); openModal('modal-about');
+});
+$('btn-credits').addEventListener('click', () => { Sfx.tap(); openModal('modal-credits'); });
+$('ab-close').addEventListener('click', () => { Sfx.tap(); closeModal('modal-about'); });
+$('cr-close').addEventListener('click', () => { Sfx.tap(); closeModal('modal-credits'); });
 $('set-gardens').addEventListener('click', () => { Sfx.tap(); openGardens(true); });
 $('privacy-options').addEventListener('click', () => { if (NATIVE) NATIVE.showPrivacyOptions(); });
 if (IS_APP) document.addEventListener('contextmenu', e => e.preventDefault());
