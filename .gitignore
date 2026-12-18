@@ -16,3 +16,6 @@ android/app/src/main/assets/www/
 *.apks
 *.idsig
 *password*.txt
+
+# The phone test copy's fixed, public test key (not the Play upload key)
+!android/app/test-signing.keystore

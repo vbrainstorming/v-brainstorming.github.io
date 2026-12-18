@@ -13,7 +13,18 @@ android {
         targetSdk = 36
         // The GitHub workflow passes its run number, so every build is newer than the last.
         versionCode = (System.getenv("FLORA_VERSION_CODE") ?: "1").toInt()
-        versionName = "1.1.1"
+        versionName = "1.2.0"
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            // The phone test copy is signed with this fixed test key, kept in the repository on purpose,
+            // so each new test build installs over the last one. It is not the Play upload key.
+            storeFile = file("test-signing.keystore")
+            storePassword = "android"
+            keyAlias = "flora-test"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {

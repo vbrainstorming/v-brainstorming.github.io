@@ -1,4 +1,4 @@
-# Play Console answers for Flora Merge (closed-test version 1.1.1)
+# Play Console answers for Flora Merge (closed-test version 1.2.0)
 
 Everything Google Play asks for this version, in the order the Play Console shows it.
 

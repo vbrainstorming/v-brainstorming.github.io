@@ -461,6 +461,49 @@ button { font: inherit; color: inherit; }
 .info-list { display: flex; flex-direction: column; gap: 8px; text-align: left; font-size: 13.5px; line-height: 1.45; color: #d5e3e0; }
 .info-list b { color: var(--text); font-weight: 600; }
 .info-link { display: block; color: var(--accent); font-size: 13.5px; text-decoration: none; padding: 4px 0; }
+/* Your garden: the second screen */
+.btn-garden { grid-column: span 2; background: #34d399; padding: 9px 10px 10px; }
+.btn-garden.drop-ready { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.55), 0 4px 0 rgba(0, 0, 0, 0.28); }
+.btn-garden.drop-over, .btn-garden.has-sel { transform: scale(1.03); box-shadow: 0 0 0 3px var(--gold), 0 10px 26px rgba(251, 191, 36, 0.35); }
+.garden-view { position: absolute; inset: 0; z-index: 38; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 14px; background: linear-gradient(175deg, #163d2d, #0c241a 70%, #081a13); }
+.garden-view[hidden] { display: none; }
+.gv-top { display: flex; align-items: center; gap: 10px; min-height: 38px; }
+.gv-back { flex: none; font-size: 22px; }
+.gv-title { flex: 1 1 auto; min-width: 0; }
+.gv-title b { display: block; font-family: var(--font-ui); font-weight: 700; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gv-title small { display: block; font-size: 12px; color: #a7f3d0; margin-top: 1px; }
+.gv-sun { flex: none; font-family: var(--font-ui); font-weight: 700; font-size: 15px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.gv-field-wrap { flex: 1 1 0; min-height: 120px; display: flex; align-items: center; justify-content: center; container-type: size; }
+.gv-field { display: grid; gap: 3px; width: min(100cqw, 100cqh); aspect-ratio: 1 / 1; padding: 6px; border-radius: 18px; background: #173f2b; border: 1px solid rgba(255, 255, 255, 0.08); }
+.gv-sq { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 0; border-radius: 6px; padding: 0; background: #2a5e40; color: inherit; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.gv-sq.alt { background: #2f6747; }
+.gv-sq.path { background: #b89f70; box-shadow: inset 0 0 0 2px rgba(92, 70, 36, 0.28); }
+.gv-sq.can-drop { box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0.7); }
+.gv-sq:active { transform: scale(0.94); }
+.gv-face { line-height: 1; font-size: calc(min(100cqw, 100cqh) / var(--n, 6) * 0.56); }
+.gv-plus { position: absolute; right: 2px; bottom: 1px; font-family: var(--font-ui); font-weight: 700; font-size: 9px; color: #fde68a; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.gv-hand { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 12px; border-radius: 14px; background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); font-size: 13px; }
+.gv-hand[hidden] { display: none; }
+.gv-hand span { flex: 1 1 auto; min-width: 0; }
+.gv-hand .btn { flex: none; padding: 7px 12px; font-size: 12.5px; }
+.gv-note { font-size: 12px; color: #d1fae5; line-height: 1.4; min-height: 17px; }
+.gv-land { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: #a7f3d0; }
+.gv-land .bar { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.gv-land .bar i { display: block; height: 100%; width: 0; background: #34d399; }
+.gv-tray h4 { font-family: var(--font-ui); font-weight: 500; font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase; color: var(--muted); margin: 6px 0 5px; }
+.gv-inv { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; min-height: 38px; }
+.gv-chip { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.07); color: var(--text); font-family: var(--font-ui); font-weight: 600; font-size: 13px; cursor: pointer; touch-action: manipulation; }
+.gv-chip.on { border-color: var(--gold); background: rgba(251, 191, 36, 0.18); }
+.gv-chip em, .gv-buy em { font-style: normal; line-height: 1; }
+.gv-chip em { font-size: 20px; }
+.gv-empty { align-self: center; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.gv-shop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.gv-buy { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 3px 6px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); color: var(--text); font-family: var(--font-ui); font-weight: 600; font-size: 11px; cursor: pointer; touch-action: manipulation; }
+.gv-buy em { font-size: 22px; }
+.gv-buy small { font-family: var(--font-ui); font-weight: 700; font-size: 10.5px; color: var(--gold); }
+.gv-buy.is-off { opacity: 0.5; }
+.path-swatch { display: inline-block; width: 20px; height: 20px; border-radius: 5px; background: #b89f70; box-shadow: inset 0 0 0 2px rgba(92, 70, 36, 0.28); }
+.gv-buy .path-swatch { width: 22px; height: 22px; }
 .intro-list { list-style: none; display: grid; gap: 8px; text-align: left; margin: 4px 0; }
 .intro-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 13px; line-height: 1.38; color: #d5e3e0; }
 .intro-list li > span:first-child { font-size: 22px; text-align: center; }
@@ -542,6 +585,10 @@ button { font: inherit; color: inherit; }
         <span>💎 Auto-Merge &amp; +<span id="vip-amt" class="num">1K</span> ☀️</span>
         <sub id="vip-sub">VIP Action (15 Gems / $0.99)</sub>
       </button>
+      <button class="btn btn-garden" id="garden-btn" type="button">
+        <span>🏞️ Your garden</span>
+        <sub id="garden-sub">Drag a plant here to plant it in your garden</sub>
+      </button>
     </div>
     <!-- Real-time publisher analytics simulator -->
     <div class="telemetry" id="telemetry">
@@ -556,6 +603,25 @@ button { font: inherit; color: inherit; }
   <canvas id="fx" aria-hidden="true"></canvas>
   <div id="ghost" aria-hidden="true" hidden></div>
   <div class="backdrop" id="backdrop"></div>
+
+  <!-- Your garden: the second screen -->
+  <section class="garden-view" id="garden-view" aria-label="Your garden" hidden>
+    <div class="gv-top">
+      <button class="icon-btn gv-back" id="gv-back" type="button" aria-label="Back to the workshop">‹</button>
+      <div class="gv-title"><b id="gv-name">Your garden</b><small id="gv-bonus"></small></div>
+      <div class="gv-sun" id="gv-sun">☀️ 0</div>
+    </div>
+    <div class="gv-field-wrap"><div class="gv-field" id="gv-field" aria-label="Garden squares"></div></div>
+    <div class="gv-hand" id="gv-hand" hidden><span id="gv-hand-text"></span><button class="btn btn-ghost" id="gv-putaway" type="button">Put away</button></div>
+    <p class="gv-note" id="gv-note" aria-live="polite"></p>
+    <div class="gv-land"><span id="gv-land-text"></span><span class="bar"><i id="gv-land-bar"></i></span></div>
+    <div class="gv-tray">
+      <h4>In storage</h4>
+      <div class="gv-inv" id="gv-inv"></div>
+      <h4>Buy for your garden</h4>
+      <div class="gv-shop" id="gv-shop"></div>
+    </div>
+  </section>
 
   <!-- Greenhouse -->
   <section class="sheet" id="sheet-shop" role="dialog" aria-modal="true" aria-labelledby="shop-title">
@@ -691,6 +757,7 @@ button { font: inherit; color: inherit; }
       <ul class="intro-list">
         <li><span aria-hidden="true">🌿</span><span><b>Drag</b> a plant onto its twin to evolve it.</span></li>
         <li><span aria-hidden="true">☀️</span><span>Plants make <b>sunlight</b>. Spend it on seeds and Greenhouse upgrades.</span></li>
+        <li><span aria-hidden="true">🏞️</span><span>Send plants to <b>your garden</b>, where they lift your sunlight for good.</span></li>
         <li><span aria-hidden="true">✨</span><span>Press all <b>8 species</b> into your Herbarium and grow the World Tree.</span></li>
       </ul>
       <button class="btn btn-spawn" id="intro-go" type="button">Start growing</button>
@@ -918,6 +985,7 @@ function defaultState() {
     stats: { merges: 0, ads: 0, iaps: 0, ltv: 0, play: 0 },
     iapDelivered: [],                // purchase IDs already delivered: a purchase is never granted twice
     introDone: false, firstMerge: false, reviewAsked: false, lastSeen: Date.now(),
+    garden: defaultGarden(),
   };
   newBloom(s);
   return s;
@@ -955,7 +1023,64 @@ function sanitize(d) {                // never trust a save blindly
   s.firstMerge = !!d.firstMerge;
   s.reviewAsked = !!d.reviewAsked;
   s.lastSeen = num(d.lastSeen, Date.now());
+  s.garden = cleanGarden(d.garden);
   return s;
+}
+
+/* ---------- Your garden: plants and objects on land that grows ---------- */
+const GARDEN_STEP = 0.01;                    // each garden plant: +1% sunlight per tier
+const DECOR = {
+  path:     { name: 'Path', emoji: '', bonus: 0.2, base: 400, grow: 1.25 },
+  bench:    { name: 'Bench', emoji: '🪑', bonus: 0.5, base: 2000, grow: 1.4 },
+  umbrella: { name: 'Garden umbrella', emoji: '⛱️', bonus: 0.5, base: 6000, grow: 1.4 },
+  lantern:  { name: 'Lantern', emoji: '🏮', bonus: 0.5, base: 15000, grow: 1.4 },
+};
+const DECOR_KEYS = Object.keys(DECOR);
+const LAND = [[0, 6], [2.5e5, 7], [5e6, 8], [1e8, 9], [2e9, 10]];   // lifetime sunlight → side of the garden
+function defaultGarden() {
+  const z = () => ({ path: 0, bench: 0, umbrella: 0, lantern: 0 });
+  return { size: 6, cells: Array(36).fill(null), plants: Array(9).fill(0), objects: z(), bought: z() };
+}
+function cleanItem(c) {
+  if (!c || typeof c !== 'object') return null;
+  if (c.t === 'p' && Number.isInteger(c.v) && c.v >= 1 && c.v <= 8) return { t: 'p', v: c.v };
+  if (c.t === 'o' && typeof c.v === 'string' && Object.prototype.hasOwnProperty.call(DECOR, c.v)) return { t: 'o', v: c.v };
+  return null;
+}
+function cleanGarden(g) {                     // never trust a save blindly
+  const out = defaultGarden();
+  if (!g || typeof g !== 'object') return out;
+  const n = clamp(Math.floor(num(g.size, 6)), 6, 12);
+  out.size = n;
+  out.cells = Array(n * n).fill(null);
+  if (Array.isArray(g.cells) && g.cells.length === n * n) g.cells.forEach((c, i) => { out.cells[i] = cleanItem(c); });
+  if (Array.isArray(g.plants)) for (let t = 1; t <= 8; t++) out.plants[t] = Math.floor(num(g.plants[t], 0));
+  for (const k of DECOR_KEYS) {
+    out.objects[k] = Math.floor(num(g.objects && g.objects[k], 0));
+    out.bought[k] = Math.floor(num(g.bought && g.bought[k], 0));
+  }
+  return out;
+}
+function landSize(life) { let n = 6; for (const [t, side] of LAND) if (life >= t) n = side; return n; }
+function nextLand(life) { for (const step of LAND) if (life < step[0]) return step; return null; }
+const pct = x => (x < 0.1 ? (Math.round(x * 1000) / 10) : Math.round(x * 100)) + '%';
+const decorCost = k => Math.ceil(DECOR[k].base * Math.pow(DECOR[k].grow, S.garden.bought[k]));
+function plantMult(i) {                       // a plant counts for more beside a bench, umbrella, lantern or path
+  const g = S.garden, n = g.size, r = Math.floor(i / n), c = i % n, seen = {};
+  let m = 1;
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    const rr = r + dr, cc = c + dc;
+    if ((!dr && !dc) || rr < 0 || cc < 0 || rr >= n || cc >= n) continue;
+    const it = g.cells[rr * n + cc];
+    if (it && it.t === 'o' && !seen[it.v]) { seen[it.v] = 1; m += DECOR[it.v].bonus; }
+  }
+  return m;
+}
+let gardenBonus = 0;                          // cached: read every frame
+function refreshGardenBonus() {
+  let t = 0;
+  if (S && S.garden) S.garden.cells.forEach((it, i) => { if (it && it.t === 'p') t += GARDEN_STEP * it.v * plantMult(i); });
+  gardenBonus = t;
 }
 /* ---------- Gardens: several named gardens on one phone, each with its own save ---------- */
 const GARDENS_KEY = 'floraMerge.gardens.v1', GARDEN_PREFIX = 'floraMerge.garden.', MAX_GARDENS = 6;
@@ -1036,7 +1161,7 @@ function save(urgent) {
 }
 
 /* ---------- Economy ---------- */
-const prodMult = () => (1 + CFG.LENS_STEP * S.up.lens) * (1 + CFG.SPIRIT_STEP * S.spirit);
+const prodMult = () => (1 + CFG.LENS_STEP * S.up.lens) * (1 + CFG.SPIRIT_STEP * S.spirit) * (1 + gardenBonus);
 function rawSPS() { let t = 0; for (const l of S.grid) if (l) t += FLORA[l].sps; return t; }
 const baseSPS = () => rawSPS() * prodMult();
 function calculateSPS() { return baseSPS() * (S.boost > 0 ? 2 : 1); }
@@ -1067,6 +1192,7 @@ const device = $('device'), gridEl = $('grid'), ghost = $('ghost');
 const spawnBtn = $('spawn-btn'), adBtn = $('ad-btn'), vipBtn = $('vip-btn');
 const boostBadge = $('boost-timer'), shopDot = $('shop-dot'), spiritChip = $('spirit-chip');
 const sowBar = $('sow-bar'), sowFill = $('sow-fill'), rbBtn = $('rb-btn');
+const gardenBtn = $('garden-btn');
 const cells = [];
 
 /* ---------- Audio: Web Audio synth (v1 playTone, extended) ---------- */
@@ -1368,6 +1494,9 @@ function renderMarks() {
     cl.toggle('drag-src', dragging && i === drag.idx);
     cl.toggle('drag-over', dragging && i === drag.over && i !== drag.idx);
   }
+  gardenBtn.classList.toggle('drop-ready', dragging);
+  gardenBtn.classList.toggle('drop-over', dragging && !!drag.garden);
+  gardenBtn.classList.toggle('has-sel', !dragging && sel !== null && !!S.grid[sel]);
 }
 
 /* ---------- Input: drag to merge, tap-tap still works ---------- */
@@ -1410,7 +1539,9 @@ gridEl.addEventListener('pointermove', e => {
   }
   moveGhost(e.clientX, e.clientY);
   const over = idxFromPoint(e.clientX, e.clientY);
-  if (over !== drag.over) { drag.over = over; renderMarks(); }
+  const hit = document.elementFromPoint(e.clientX, e.clientY);
+  const toGarden = !!(hit && hit.closest && hit.closest('#garden-btn'));
+  if (over !== drag.over || toGarden !== !!drag.garden) { drag.over = over; drag.garden = toGarden; renderMarks(); }
 });
 gridEl.addEventListener('pointerup', e => {
   if (!drag || e.pointerId !== drag.id) return;
@@ -1418,6 +1549,7 @@ gridEl.addEventListener('pointerup', e => {
   drag = null;
   if (d.active) {
     ghost.hidden = true;
+    if (d.garden && S.grid[d.idx] === d.level) { sendToGarden(d.idx); return; }
     const to = idxFromPoint(e.clientX, e.clientY);
     if (to !== null && to !== d.idx && S.grid[d.idx] === d.level) resolveMove(d.idx, to);
     else renderMarks();
@@ -1731,7 +1863,7 @@ function renderShop() {
   const ready = S.highest >= MAX_TIER, gain = spiritGain(), pct = n => Math.round(n * CFG.SPIRIT_STEP * 100);
   $('rb-progress').style.width = (S.highest / MAX_TIER * 100).toFixed(1) + '%';
   setText('rb-desc', ready
-    ? 'Return this bloom\'s plants, sunlight and upgrades to the soil. You keep Eco-Gems, the Herbarium and any boost, and gain ✦' + gain + ' Spirit Seeds.'
+    ? 'Return this bloom\'s plants, sunlight and upgrades to the soil. You keep your garden, Eco-Gems, the Herbarium and any boost, and gain ✦' + gain + ' Spirit Seeds.'
     : 'Grow a World Tree to unlock Rebloom. You\'re at Tier ' + S.highest + ' of ' + MAX_TIER + '.');
   setText('rb-bonus', 'Spirit Seeds: ✦' + S.spirit + ' · +' + pct(S.spirit) + '% sunlight' + (ready && gain > 0 ? ' → ✦' + (S.spirit + gain) + ' · +' + pct(S.spirit + gain) + '%' : ''));
   setText('rb-btn', ready ? (gain > 0 ? 'Rebloom for ✦' + gain : 'Grow more for ✦1') : '🔒 Needs a World Tree');
@@ -1760,7 +1892,7 @@ async function rebloom() {
   const total = S.spirit + gain;
   const ok = await confirmDialog({
     kicker: 'Rebloom', emoji: '🌸', title: 'Rebloom for ✦' + gain + '?',
-    body: 'Your plants, sunlight and Greenhouse upgrades return to the soil.\nYou keep Eco-Gems, the Herbarium and any active boost.\nSpirit Seeds ✦' + S.spirit + ' → ✦' + total + ': +' + Math.round(total * CFG.SPIRIT_STEP * 100) + '% sunlight forever.',
+    body: 'The plants on your board, sunlight and Greenhouse upgrades return to the soil.\nYou keep your garden, Eco-Gems, the Herbarium and any active boost.\nSpirit Seeds ✦' + S.spirit + ' → ✦' + total + ': +' + Math.round(total * CFG.SPIRIT_STEP * 100) + '% sunlight forever.',
     ok: 'Rebloom', okClass: 'btn-spirit', cancel: 'Not yet',
   });
   if (!ok || S.highest < MAX_TIER) return;
@@ -1948,6 +2080,10 @@ $('off-double').addEventListener('click', async () => {
 
 /* ---------- HUD ---------- */
 function updateHUD() {
+  ensureLand();
+  setText('garden-sub', sel !== null && S.grid[sel] ? 'Tap to send the ' + FLORA[S.grid[sel]].name + ' to your garden'
+    : gardenBonus > 0 ? 'Your garden adds +' + pct(gardenBonus) + ' sunlight · tap to visit' : 'Drag a plant here to plant it in your garden');
+  if (gardenOpen) updateGardenLive();
   setText('sunlight', fmt(Math.floor(S.sun)));
   setText('sps', fmt(calculateSPS()) + '/s');
   setText('gems', fmt(S.gems));
@@ -2083,7 +2219,7 @@ $('reset-btn').addEventListener('click', async () => {
   const g = Gardens.current();
   const ok = await confirmDialog({
     kicker: 'Start over', emoji: '🍂', title: 'Start ' + (g ? g.name : 'this garden') + ' over?',
-    body: 'Its plants, sunlight, gems, Spirit Seeds and Herbarium will be erased. Your other gardens stay as they are.\nThis can\'t be undone.',
+    body: 'Its garden, plants, sunlight, gems, Spirit Seeds and Herbarium will be erased. Your other gardens stay as they are.\nThis can\'t be undone.',
     ok: 'Start over', okClass: 'btn-danger', cancel: 'Keep it',
   });
   if (!ok) return;
@@ -2094,6 +2230,7 @@ $('reset-btn').addEventListener('click', async () => {
   resetting = false;
   sel = null; cancelDrag(); closeSheets();
   discQueue.length = 0; offlinePending = 0;
+  refreshGardenBonus();
   renderGrid(true); applyBiome(); updateTelemetry(); applyTelemetryVisibility(); updateHUD();
   openModal('modal-intro');
   save(true);
@@ -2143,10 +2280,220 @@ function handleBack() {
     if (menuFromGame && Gardens.current()) { openGarden(Gardens.index.current); return true; }
     return false;
   }
+  if (gardenOpen) { if (hand) cancelHand(); else closeGardenView(); Sfx.tap(); return true; }
   if (sel !== null || drag) { sel = null; cancelDrag(); return true; }
   openGardens(true); Sfx.tap();
   return true;
 }
+
+/* ---------- The garden screen ---------- */
+let gardenOpen = false;
+let hand = null;                               // { t: 'p' | 'o', v, from: square index or null }; the item is counted in storage while held
+const itemName = it => (it.t === 'p' ? FLORA[it.v].name : DECOR[it.v].name);
+function sendToGarden(idx) {
+  const lvl = S.grid[idx];
+  if (!lvl || vipRunning) { renderMarks(); return false; }
+  const p = cellCenter(idx);
+  S.grid[idx] = 0;
+  S.garden.plants[lvl]++;
+  if (sel === idx) sel = null;
+  renderGrid();
+  floater(p.x, p.y - 6, FLORA[lvl].emoji + ' → 🏞️', 'big');
+  Sfx.drop(); buzz('light');
+  say(FLORA[lvl].name + ' sent to your garden. Plant it there!', 3500);
+  updateHUD(); save();
+  return true;
+}
+function gardenNote(msg) { setText('gv-note', msg || ''); }
+function ensureLand(announce) {
+  if (!S || !S.garden) return false;
+  const g = S.garden, n = landSize(S.lifetime);
+  if (n <= g.size) return false;
+  const old = g.size, cells = Array(n * n).fill(null);
+  for (let r = 0; r < old; r++) for (let c = 0; c < old; c++) cells[r * n + c] = g.cells[r * old + c];
+  g.size = n; g.cells = cells;
+  if (hand && hand.from !== null) hand.from = Math.floor(hand.from / old) * n + (hand.from % old);
+  refreshGardenBonus();
+  if (announce !== false) { say('Your garden grew to ' + n + ' × ' + n + '!', 4500); gardenNote('Your garden grew to ' + n + ' × ' + n + '. More room to plant!'); }
+  if (gardenOpen) renderGardenView();
+  return true;
+}
+function openGardenView() {
+  if (menuOpen || !S) return;
+  sel = null; cancelDrag(); closeSheets();
+  ensureLand(false);
+  gardenOpen = true; hand = null;
+  $('garden-view').hidden = false;
+  const g = S.garden, stored = g.plants.some(x => x > 0) || DECOR_KEYS.some(k => g.objects[k] > 0);
+  gardenNote(g.cells.some(Boolean) || stored ? '' : 'Your garden is empty. In the workshop, drag a plant onto "Your garden" to send it here.');
+  renderGardenView();
+}
+function closeGardenView() {
+  if (hand) cancelHand();
+  gardenOpen = false;
+  $('garden-view').hidden = true;
+  lastFrame = performance.now();
+  renderMarks(); updateHUD();
+}
+function cancelHand() {                        // a moved item goes back where it stood
+  const h = hand, g = S.garden;
+  hand = null;
+  if (h && h.from !== null && !g.cells[h.from]) {
+    if (h.t === 'p') g.plants[h.v]--; else g.objects[h.v]--;
+    g.cells[h.from] = { t: h.t, v: h.v };
+    refreshGardenBonus(); save();
+  }
+  if (gardenOpen) renderGardenView();
+}
+function stock(it) { return it.t === 'p' ? S.garden.plants[it.v] : S.garden.objects[it.v]; }
+function afterGardenChange() { refreshGardenBonus(); renderGardenView(); updateHUD(); save(); }
+function onSquare(i) {
+  const g = S.garden, it = g.cells[i];
+  markActive();
+  if (hand) {
+    if (it) { Sfx.error(); gardenNote('That square is taken. Tap a free one, or put it away.'); return; }
+    if (stock(hand) <= 0) { hand = null; renderGardenView(); return; }
+    if (hand.t === 'p') g.plants[hand.v]--; else g.objects[hand.v]--;
+    g.cells[i] = { t: hand.t, v: hand.v };
+    const placed = hand;
+    hand = placed.from === null && stock(placed) > 0 ? { t: placed.t, v: placed.v, from: null } : null;   // keep placing the same kind
+    Sfx.plant(); buzz('light');
+    gardenNote(placed.t === 'p' ? FLORA[placed.v].name + ' planted. It counts for more beside a bench, umbrella, lantern or path.' : DECOR[placed.v].name + ' placed. Plants beside it count for more.');
+    afterGardenChange();
+    return;
+  }
+  if (it) {                                    // pick it up to move it
+    g.cells[i] = null;
+    if (it.t === 'p') g.plants[it.v]++; else g.objects[it.v]++;
+    hand = { t: it.t, v: it.v, from: i };
+    Sfx.pick(); buzz('tick');
+    gardenNote('');
+    afterGardenChange();
+    return;
+  }
+  gardenNote('Pick something from storage below, then tap a free square.');
+}
+function onChip(t, v) {
+  if (hand && hand.from !== null) cancelHand();
+  hand = hand && hand.t === t && hand.v === v ? null : { t, v, from: null };
+  Sfx.tap(); gardenNote('');
+  renderGardenView();
+}
+function buyDecor(k) {
+  const cost = decorCost(k);
+  if (S.sun < cost) { Sfx.error(); gardenNote('Not enough sunlight yet: ' + fmt(cost) + ' ☀️ needed.'); return; }
+  S.sun -= cost;
+  S.garden.bought[k]++;
+  S.garden.objects[k]++;
+  if (hand && hand.from !== null) cancelHand();
+  hand = { t: 'o', v: k, from: null };
+  Sfx.coin(); buzz('light');
+  gardenNote(DECOR[k].name + ' bought. Tap a free square to place it.');
+  renderGardenView(); updateHUD(); save();
+}
+function faceOf(it) {
+  if (it.t === 'o' && it.v === 'path') { const i = document.createElement('i'); i.className = 'path-swatch'; return i; }
+  const e = document.createElement('em');
+  e.textContent = it.t === 'p' ? FLORA[it.v].emoji : DECOR[it.v].emoji;
+  return e;
+}
+function renderGardenView() {
+  if (!gardenOpen) return;
+  const g = S.garden, n = g.size, field = $('gv-field');
+  field.style.setProperty('--n', n);
+  field.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+  field.style.gridTemplateRows = 'repeat(' + n + ', minmax(0, 1fr))';
+  if (field.childElementCount !== n * n) {
+    field.textContent = '';
+    for (let i = 0; i < n * n; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.i = i;
+      b.addEventListener('click', () => onSquare(i));
+      field.append(b);
+    }
+  }
+  for (let i = 0; i < n * n; i++) {
+    const b = field.children[i], it = g.cells[i], r = Math.floor(i / n), c = i % n;
+    let cls = 'gv-sq' + ((r + c) % 2 ? ' alt' : '');
+    b.textContent = '';
+    if (it) {
+      if (it.t === 'o' && it.v === 'path') cls += ' path';
+      else { const f = document.createElement('span'); f.className = 'gv-face'; f.textContent = it.t === 'p' ? FLORA[it.v].emoji : DECOR[it.v].emoji; b.append(f); }
+      if (it.t === 'p') {
+        const plus = document.createElement('span');
+        plus.className = 'gv-plus';
+        plus.textContent = '+' + pct(GARDEN_STEP * it.v * plantMult(i));
+        b.append(plus);
+      }
+      b.setAttribute('aria-label', itemName(it) + ', row ' + (r + 1) + ', column ' + (c + 1));
+    } else {
+      if (hand) cls += ' can-drop';
+      b.setAttribute('aria-label', 'Free square, row ' + (r + 1) + ', column ' + (c + 1));
+    }
+    b.className = cls;
+  }
+  setText('gv-name', (Gardens.current() || {}).name || 'Your garden');
+  setText('gv-bonus', gardenBonus > 0 ? 'Adds +' + pct(gardenBonus) + ' sunlight to your workshop' : 'Plants here add sunlight to your workshop');
+  $('gv-hand').hidden = !hand;
+  if (hand) setText('gv-hand-text', 'Holding: ' + itemName(hand) + (hand.from === null && stock(hand) > 1 ? ' (' + stock(hand) + ' left)' : '') + '. Tap a free square.');
+  const nx = nextLand(S.lifetime);
+  setText('gv-land-text', 'Land ' + n + ' × ' + n + (nx ? ' · grows to ' + nx[1] + ' × ' + nx[1] + ' at ' + fmt(nx[0]) + ' lifetime sunlight' : ' · as big as it gets'));
+  $('gv-land-bar').style.width = (nx ? clamp(S.lifetime / nx[0], 0, 1) * 100 : 100).toFixed(1) + '%';
+  const inv = $('gv-inv');
+  inv.textContent = '';
+  const items = [];
+  for (let t = MAX_TIER; t >= 1; t--) if (g.plants[t] > 0) items.push({ t: 'p', v: t, n: g.plants[t] });
+  for (const k of DECOR_KEYS) if (g.objects[k] > 0) items.push({ t: 'o', v: k, n: g.objects[k] });
+  if (!items.length) {
+    const p = document.createElement('p');
+    p.className = 'gv-empty';
+    p.textContent = 'Empty. Send plants from the workshop, or buy something below.';
+    inv.append(p);
+  }
+  for (const it of items) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gv-chip' + (hand && hand.t === it.t && hand.v === it.v ? ' on' : '');
+    b.append(faceOf(it), document.createTextNode('×' + it.n));
+    b.setAttribute('aria-label', itemName(it) + ', ' + it.n + ' in storage');
+    b.addEventListener('click', () => onChip(it.t, it.v));
+    inv.append(b);
+  }
+  const shop = $('gv-shop');
+  if (shop.childElementCount !== DECOR_KEYS.length) {
+    shop.textContent = '';
+    for (const k of DECOR_KEYS) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'gv-buy'; b.dataset.k = k;
+      const name = document.createElement('span'); name.textContent = k === 'umbrella' ? 'Umbrella' : DECOR[k].name;
+      b.append(faceOf({ t: 'o', v: k }), name, document.createElement('small'));
+      b.addEventListener('click', () => buyDecor(k));
+      shop.append(b);
+    }
+  }
+  updateGardenLive();
+}
+function updateGardenLive() {                  // what changes with sunlight, every HUD tick
+  setText('gv-sun', '☀️ ' + fmt(Math.floor(S.sun)));
+  for (const b of $('gv-shop').children) {
+    const k = b.dataset.k, cost = decorCost(k);
+    const sm = b.querySelector('small');
+    if (sm) sm.textContent = fmt(cost) + ' ☀️';
+    b.classList.toggle('is-off', S.sun < cost);
+    b.setAttribute('aria-label', 'Buy a ' + DECOR[k].name.toLowerCase() + ' for ' + fmt(cost) + ' sunlight');
+  }
+}
+gardenBtn.addEventListener('click', () => {
+  if (sel !== null && S.grid[sel]) { const i = sel; sel = null; sendToGarden(i); return; }
+  Sfx.tap(); openGardenView();
+});
+$('gv-back').addEventListener('click', () => { Sfx.tap(); closeGardenView(); });
+$('gv-putaway').addEventListener('click', () => {
+  if (!hand) return;
+  hand = null;                                 // the item is already counted in storage
+  Sfx.tap(); gardenNote('Put away in storage.');
+  renderGardenView(); save();
+});
 
 /* ---------- The gardens menu ---------- */
 function ago(t) {
@@ -2216,6 +2563,7 @@ function renderGardenList() {
     : 'Each garden grows on its own and is saved on this phone. Give one to everyone who plays.';
 }
 function openGardens(fromGame) {
+  if (gardenOpen) closeGardenView();
   if (fromGame) save(true);                      // before the menu pauses saving
   menuFromGame = !!fromGame && !!Gardens.current();
   menuOpen = true;
@@ -2239,8 +2587,10 @@ function openGarden(id) {
   Gardens.writeIndex();
   const saved = sanitize(Gardens.readSave(id));
   S = saved || freshState();
+  if (gardenOpen) closeGardenView();
   sel = null; cancelDrag(); closeSheets();
   discQueue.length = 0; offlinePending = 0; hiddenAt = 0;
+  ensureLand(false); refreshGardenBonus();
   renderGrid(true); applyBiome(); updateTelemetry(); applyTelemetryVisibility(); updateHUD();
   updateGardenName();
   closeGardens();
@@ -2323,7 +2673,7 @@ $('ga-reset').addEventListener('click', async () => {
   if (!g) return;
   const ok = await confirmDialog({
     kicker: 'Start over', emoji: '🍂', title: 'Start ' + g.name + ' over?',
-    body: 'Its plants, sunlight, gems, Spirit Seeds and Herbarium will be erased. Your other gardens stay as they are.\nThis can\'t be undone.',
+    body: 'Its garden, plants, sunlight, gems, Spirit Seeds and Herbarium will be erased. Your other gardens stay as they are.\nThis can\'t be undone.',
     ok: 'Start over', okClass: 'btn-danger', cancel: 'Keep it',
   });
   if (!ok) return;
@@ -2371,6 +2721,7 @@ function initGame(hotState) {               // v1 name kept
   const cur = Gardens.current();
   const saved = sanitize(hotState || (cur ? Gardens.readSave(cur.id) : null));
   S = saved || defaultState();
+  refreshGardenBonus();
   buildGrid();
   buildShop();
   FX.resize();
