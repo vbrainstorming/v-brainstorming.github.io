@@ -431,6 +431,31 @@ button { font: inherit; color: inherit; }
 .intro-card { gap: 12px; }
 .intro-emoji { font-size: 64px; line-height: 1; }
 .intro-title { font-family: var(--font-ui); font-size: 32px; font-weight: 700; line-height: 1; }
+/* Gardens: the start menu */
+.brand-btn { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 6px 4px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.brand-name { overflow: hidden; text-overflow: ellipsis; }
+.brand-caret { font-size: 11px; opacity: 0.55; margin-left: -3px; }
+.gardens { position: absolute; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: 30px 18px 24px; background: linear-gradient(180deg, #12303c 0%, #0b1d26 70%, #091820 100%); }
+.gardens[hidden] { display: none; }
+.gardens-inner { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; margin: auto 0; }
+.gardens-brand { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-bottom: 10px; }
+.gardens-title { font-family: var(--font-ui); font-size: 13px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.garden-list { display: flex; flex-direction: column; gap: 10px; }
+.garden-card { display: flex; align-items: center; border-radius: 18px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); }
+.garden-card.is-last { border-color: rgba(74, 222, 128, 0.5); background: rgba(74, 222, 128, 0.08); }
+.garden-open { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 13px 8px 13px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.garden-emoji { flex: none; font-size: 30px; line-height: 1; }
+.garden-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.garden-text b { font-family: var(--font-ui); font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.garden-text small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.garden-go { flex: none; margin-left: auto; font-family: var(--font-ui); font-size: 12.5px; font-weight: 700; color: var(--accent); }
+.garden-more { flex: none; margin-right: 10px; }
+.garden-empty { text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.5; padding: 6px 0 2px; }
+.gardens .btn-spawn { margin-top: 4px; }
+.name-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.08); color: var(--text); font-family: var(--font-ui); font-weight: 500; font-size: 16px; text-align: center; }
+.name-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.stack-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.stack-actions .btn { font-size: 14px; }
 .intro-list { list-style: none; display: grid; gap: 8px; text-align: left; margin: 4px 0; }
 .intro-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 13px; line-height: 1.38; color: #d5e3e0; }
 .intro-list li > span:first-child { font-size: 22px; text-align: center; }
@@ -466,7 +491,7 @@ button { font: inherit; color: inherit; }
   <canvas id="ambient" aria-hidden="true"></canvas>
 
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">🌿</span><span>Flora Merge</span><span class="spirit-chip" id="spirit-chip" title="Spirit Seeds" hidden>✦ 0</span></div>
+    <div class="brand"><button class="brand-btn" id="btn-gardens" type="button" aria-label="Your gardens"><span class="brand-mark" aria-hidden="true">🌿</span><span class="brand-name" id="garden-name">Flora Merge</span><span class="brand-caret" aria-hidden="true">▾</span></button><span class="spirit-chip" id="spirit-chip" title="Spirit Seeds" hidden>✦ 0</span></div>
     <nav class="top-actions" aria-label="Menus">
       <button class="icon-btn" id="btn-codex" type="button" aria-label="Herbarium">📖</button>
       <button class="icon-btn" id="btn-shop" type="button" aria-label="Greenhouse">🏡<span class="dot" id="shop-dot"></span></button>
@@ -567,14 +592,58 @@ button { font: inherit; color: inherit; }
       <label class="toggle-row" for="set-sound"><span>🔊 Sound</span><span class="switch"><input type="checkbox" id="set-sound"><i></i></span></label>
       <label class="toggle-row" for="set-haptics"><span>📳 Haptics<small>Vibration on supported phones</small></span><span class="switch"><input type="checkbox" id="set-haptics"><i></i></span></label>
       <label class="toggle-row" for="set-telemetry" id="row-telemetry"><span>📊 Publisher telemetry<small>The DEV strip under the buttons</small></span><span class="switch"><input type="checkbox" id="set-telemetry"><i></i></span></label>
+      <button class="toggle-row link-row" id="set-gardens" type="button"><span>🌿 Your gardens<small>Switch, rename or plant a new garden</small></span><span class="chev" aria-hidden="true">›</span></button>
       <button class="toggle-row link-row" id="privacy-options" type="button" hidden><span>🛡️ Ad privacy choices<small>Change how ads may use your data</small></span><span class="chev" aria-hidden="true">›</span></button>
       <a class="toggle-row link-row" id="privacy-link" href="#" target="_blank" rel="noopener" hidden><span>📄 Privacy policy</span><span class="chev" aria-hidden="true">↗</span></a>
       <dl class="stats-grid" id="life-stats"></dl>
       <p class="fine" id="settings-fine">Progress saves on this device. Ads and purchases in this build are simulated.</p>
-      <button class="btn btn-danger" id="reset-btn" type="button">Reset all progress</button>
+      <button class="btn btn-danger" id="reset-btn" type="button">Start this garden over</button>
       <p class="fine version" id="app-version">v2.1</p>
     </div>
   </section>
+
+  <!-- Start menu: the player's gardens -->
+  <div class="gardens" id="gardens" role="dialog" aria-modal="true" aria-labelledby="gardens-title" hidden>
+    <div class="gardens-inner">
+      <div class="gardens-brand">
+        <div class="intro-emoji" aria-hidden="true">🌱</div>
+        <h1 class="intro-title">Flora Merge</h1>
+        <div class="binomial">Sanctuary Tycoon</div>
+      </div>
+      <h2 class="gardens-title" id="gardens-title">Your gardens</h2>
+      <div class="garden-list" id="garden-list"></div>
+      <button class="btn btn-spawn" id="garden-new" type="button">🌱 Plant a new garden</button>
+      <p class="fine" id="gardens-fine"></p>
+    </div>
+  </div>
+
+  <!-- Naming a garden -->
+  <div class="modal" id="modal-name" role="dialog" aria-modal="true" aria-labelledby="nm-title">
+    <div class="card">
+      <div class="kicker" id="nm-kicker">New garden</div>
+      <h2 id="nm-title">Name your garden</h2>
+      <input class="name-input" id="nm-input" type="text" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-labelledby="nm-title">
+      <div class="card-actions">
+        <button class="btn btn-ghost" id="nm-cancel" type="button">Cancel</button>
+        <button class="btn btn-spawn" id="nm-ok" type="button">Plant it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- One garden's options -->
+  <div class="modal" id="modal-garden" role="dialog" aria-modal="true" aria-labelledby="ga-title">
+    <div class="card">
+      <div class="kicker">Garden</div>
+      <h2 id="ga-title"></h2>
+      <p id="ga-sub"></p>
+      <div class="stack-actions">
+        <button class="btn btn-ghost" id="ga-rename" type="button">✏️ Rename</button>
+        <button class="btn btn-ghost" id="ga-reset" type="button">🍂 Start over</button>
+        <button class="btn btn-danger" id="ga-delete" type="button">Delete this garden</button>
+        <button class="btn btn-ghost" id="ga-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
 
   <!-- First launch -->
   <div class="modal" id="modal-intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -791,6 +860,7 @@ const UPGRADES = [
 /* ---------- State and saving ---------- */
 let S = null;
 let resetting = false;
+let menuOpen = false, menuFromGame = false;   // the gardens menu, and whether it was opened from a garden
 
 function newBloom(s) {
   s.sun = CFG.START_SUN;
@@ -850,26 +920,82 @@ function sanitize(d) {                // never trust a save blindly
   s.lastSeen = num(d.lastSeen, Date.now());
   return s;
 }
-const Store = {
-  readRaw() { try { return localStorage.getItem(CFG.SAVE_KEY); } catch (e) { return null; } },
-  read() { try { const raw = Store.readRaw(); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
-  write(s) {
-    const json = JSON.stringify(s);
-    try { localStorage.setItem(CFG.SAVE_KEY, json); } catch (e) { /* storage blocked: keep playing */ }
-    return json;
+/* ---------- Gardens: several named gardens on one phone, each with its own save ---------- */
+const GARDENS_KEY = 'floraMerge.gardens.v1', GARDEN_PREFIX = 'floraMerge.garden.', MAX_GARDENS = 6;
+const GARDEN_ID = /^g[a-z0-9]{1,24}$/;
+const NAME_IDEAS = ['Pixie Garden', 'Moonlit Garden', 'Willow Corner', 'Fern Hollow', 'Rose Terrace', 'Quiet Meadow', 'Firefly Glade', 'Lantern Garden'];
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };   // storage blocked: keep playing
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } };
+function cleanName(v) { return String(v || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+const Gardens = {
+  index: { v: 1, current: null, list: [] },
+  load() {
+    let ix = null;
+    try { ix = JSON.parse(lsGet(GARDENS_KEY) || 'null'); } catch (e) { ix = null; }
+    if (ix && Array.isArray(ix.list)) {
+      const list = ix.list.filter(g => g && GARDEN_ID.test(g.id) && cleanName(g.name))
+        .map(g => ({ id: g.id, name: cleanName(g.name), created: num(g.created, Date.now()), played: num(g.played, 0) }))
+        .slice(0, MAX_GARDENS);
+      Gardens.index = { v: 1, current: list.some(g => g.id === ix.current) ? ix.current : null, list };
+    } else {
+      Gardens.index = { v: 1, current: null, list: [] };
+      const old = lsGet(CFG.SAVE_KEY);            // a save from before gardens becomes "My Garden"
+      if (old && Gardens.add('My Garden', old)) lsDel(CFG.SAVE_KEY);
+    }
+    return Gardens.index;
   },
-  clear() {
-    try { localStorage.removeItem(CFG.SAVE_KEY); } catch (e) { /* ignore */ }
-    if (NATIVE) NATIVE.clearBackup();
+  writeIndex() { lsSet(GARDENS_KEY, JSON.stringify(Gardens.index)); },
+  byId(id) { return Gardens.index.list.find(g => g.id === id) || null; },
+  current() { return Gardens.byId(Gardens.index.current); },
+  add(name, json) {
+    if (Gardens.index.list.length >= MAX_GARDENS) return null;
+    const g = { id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), name: cleanName(name) || 'My Garden', created: Date.now(), played: Date.now() };
+    if (json) lsSet(GARDEN_PREFIX + g.id, json);
+    Gardens.index.list.push(g);
+    Gardens.index.current = g.id;
+    Gardens.writeIndex();
+    return g;
+  },
+  readSave(id) { try { const raw = lsGet(GARDEN_PREFIX + id); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
+  writeSave(id, json) {
+    lsSet(GARDEN_PREFIX + id, json);
+    const g = Gardens.byId(id);
+    if (g) { g.played = Date.now(); Gardens.writeIndex(); }
+  },
+  rename(id, name) { const g = Gardens.byId(id), n = cleanName(name); if (g && n) { g.name = n; Gardens.writeIndex(); } },
+  remove(id) {
+    lsDel(GARDEN_PREFIX + id);
+    Gardens.index.list = Gardens.index.list.filter(g => g.id !== id);
+    if (Gardens.index.current === id) Gardens.index.current = null;
+    Gardens.writeIndex();
+  },
+  // Every garden in one string, for the app's copy outside the web view.
+  bundle() {
+    const saves = {};
+    for (const g of Gardens.index.list) { const raw = lsGet(GARDEN_PREFIX + g.id); if (raw) saves[g.id] = raw; }
+    return JSON.stringify({ v: 1, gardens: Gardens.index, saves });
+  },
+  restoreBundle(raw) {
+    let b = null;
+    try { b = JSON.parse(raw); } catch (e) { return false; }
+    if (b && b.saves && b.gardens && Array.isArray(b.gardens.list)) {
+      for (const g of b.gardens.list) if (g && GARDEN_ID.test(g.id) && typeof b.saves[g.id] === 'string') lsSet(GARDEN_PREFIX + g.id, b.saves[g.id]);
+      lsSet(GARDENS_KEY, JSON.stringify(b.gardens));
+      return true;
+    }
+    if (b && Array.isArray(b.grid)) { lsSet(CFG.SAVE_KEY, raw); return true; }   // a backup from before gardens
+    return false;
   },
 };
 let lastBackup = 0;
+function backupNow() { lastBackup = Date.now(); if (NATIVE) NATIVE.backup(Gardens.bundle()); }
 function save(urgent) {
-  if (resetting || !S) return;
+  if (resetting || !S || menuOpen || !Gardens.index.current) return;
   S.lastSeen = Date.now();
-  const json = Store.write(S);
-  // The app mirrors the save into native storage, which survives WebView data loss.
-  if (NATIVE && (urgent === true || Date.now() - lastBackup > 15000)) { lastBackup = Date.now(); NATIVE.backup(json); }
+  Gardens.writeSave(Gardens.index.current, JSON.stringify(S));
+  // The app mirrors every garden into native storage, which survives WebView data loss.
+  if (NATIVE && (urgent === true || Date.now() - lastBackup > 15000)) backupNow();
 }
 
 /* ---------- Economy ---------- */
@@ -1896,7 +2022,7 @@ function frame(now) {
   lastFrame = now;
   if (!(dt > 0)) dt = 0;
   if (dt > 0.5) dt = 0.5;
-  if (!document.hidden) step(dt);
+  if (!document.hidden && !menuOpen) step(dt);
   FX.update(dt);
   requestAnimationFrame(frame);
 }
@@ -1917,14 +2043,14 @@ $('set-sound').addEventListener('change', e => { S.settings.sound = e.target.che
 $('set-haptics').addEventListener('change', e => { S.settings.haptics = e.target.checked; buzz('medium'); save(); });
 $('set-telemetry').addEventListener('change', e => { S.settings.telemetry = e.target.checked; applyTelemetryVisibility(); save(); });
 $('reset-btn').addEventListener('click', async () => {
+  const g = Gardens.current();
   const ok = await confirmDialog({
-    kicker: 'Reset', emoji: '🍂', title: 'Reset all progress?',
-    body: 'Plants, sunlight, gems, Spirit Seeds and your Herbarium will be erased from this device. This can\'t be undone.',
-    ok: 'Erase everything', okClass: 'btn-danger', cancel: 'Keep my sanctuary',
+    kicker: 'Start over', emoji: '🍂', title: 'Start ' + (g ? g.name : 'this garden') + ' over?',
+    body: 'Its plants, sunlight, gems, Spirit Seeds and Herbarium will be erased. Your other gardens stay as they are.\nThis can\'t be undone.',
+    ok: 'Start over', okClass: 'btn-danger', cancel: 'Keep it',
   });
   if (!ok) return;
   resetting = true;
-  Store.clear();
   const keep = S.settings;
   S = defaultState();
   S.settings = keep;
@@ -1933,7 +2059,7 @@ $('reset-btn').addEventListener('click', async () => {
   discQueue.length = 0; offlinePending = 0;
   renderGrid(true); applyBiome(); updateTelemetry(); applyTelemetryVisibility(); updateHUD();
   openModal('modal-intro');
-  save();
+  save(true);
 });
 $('intro-go').addEventListener('click', () => {
   Sfx.unlock(); Sfx.reward();
@@ -1949,6 +2075,7 @@ function onHidden() {
 }
 function onVisible() {
   lastFrame = performance.now();
+  if (menuOpen) { hiddenAt = 0; return; }
   if (!hiddenAt) return;
   const away = (Date.now() - hiddenAt) / 1000;
   hiddenAt = 0;
@@ -1965,15 +2092,223 @@ document.addEventListener('visibilitychange', () => (document.hidden ? onHidden(
 window.addEventListener('pagehide', () => save(true));
 // Android back button: close the top layer first; native.js minimizes the app when this returns false.
 function handleBack() {
+  if (modalStack.includes('modal-name')) { $('nm-cancel').click(); return true; }
+  if (modalStack.includes('modal-garden')) { $('ga-close').click(); return true; }
   if (modalStack.includes('modal-ad')) return true;
   if (modalStack.includes('modal-confirm')) { $('cf-cancel').click(); return true; }
   if (modalStack.includes('modal-discovery')) { $('disc-ok').click(); return true; }
   if (modalStack.includes('modal-offline')) { $('off-collect').click(); return true; }
   if (modalStack.includes('modal-intro')) { $('intro-go').click(); return true; }
   if (openSheet) { closeSheets(); Sfx.tap(); return true; }
+  if (menuOpen) {                                // from a garden: back to it; at start: the app closes
+    if (menuFromGame && Gardens.current()) { openGarden(Gardens.index.current); return true; }
+    return false;
+  }
   if (sel !== null || drag) { sel = null; cancelDrag(); return true; }
-  return false;
+  openGardens(true); Sfx.tap();
+  return true;
 }
+
+/* ---------- The gardens menu ---------- */
+function ago(t) {
+  const m = Math.max(0, (Date.now() - t) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return Math.floor(m) + ' min ago';
+  const h = m / 60;
+  if (h < 24) return Math.floor(h) + ' h ago';
+  const d = Math.floor(h / 24);
+  return d === 1 ? 'yesterday' : d + ' days ago';
+}
+function updateGardenName() {
+  const g = Gardens.current();
+  setText('garden-name', g ? g.name : 'Flora Merge');
+}
+function freshState() {
+  const st = defaultState();
+  if (S && S.settings) st.settings = Object.assign({}, S.settings, { telemetry: !IS_APP });   // keep sound and haptics choices
+  return st;
+}
+function renderGardenList() {
+  const box = $('garden-list');
+  box.textContent = '';
+  const gs = Gardens.index.list.slice().sort((a, b) => b.played - a.played);
+  if (!gs.length) {
+    const p = document.createElement('p');
+    p.className = 'garden-empty';
+    p.textContent = 'No gardens yet. Plant your first one, and give it a name.';
+    box.append(p);
+  }
+  gs.forEach((g, i) => {
+    const sv = Gardens.readSave(g.id);
+    const tier = clamp(Math.floor(num(sv && sv.highest, 1)), 1, MAX_TIER);
+    const card = document.createElement('div');
+    card.className = 'garden-card' + (i === 0 ? ' is-last' : '');
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'garden-open';
+    const em = document.createElement('span');
+    em.className = 'garden-emoji'; em.setAttribute('aria-hidden', 'true'); em.textContent = FLORA[tier].emoji;
+    const tx = document.createElement('span');
+    tx.className = 'garden-text';
+    const b = document.createElement('b'); b.textContent = g.name;
+    const sm = document.createElement('small');
+    const spirit = Math.floor(num(sv && sv.spirit, 0));
+    sm.textContent = sv
+      ? 'Tier ' + tier + ': ' + BIOMES[tier].name + (spirit ? ' · ✦' + spirit : '') + ' · ' + ago(g.played)
+      : 'Newly planted · ' + ago(g.created);
+    tx.append(b, sm);
+    const go = document.createElement('span');
+    go.className = 'garden-go'; go.textContent = i === 0 ? 'Continue' : 'Open';
+    open.append(em, tx, go);
+    open.addEventListener('click', () => { Sfx.tap(); buzz('light'); openGarden(g.id); });
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'icon-btn garden-more';
+    more.textContent = '⋯';
+    more.setAttribute('aria-label', 'Options for ' + g.name);
+    more.addEventListener('click', () => openGardenOptions(g.id));
+    card.append(open, more);
+    box.append(card);
+  });
+  const full = gs.length >= MAX_GARDENS;
+  $('garden-new').disabled = full;
+  $('gardens-fine').textContent = full
+    ? 'Six gardens is the most for one phone. Delete one to plant another.'
+    : 'Each garden grows on its own and is saved on this phone. Give one to everyone who plays.';
+}
+function openGardens(fromGame) {
+  if (fromGame) save(true);                      // before the menu pauses saving
+  menuFromGame = !!fromGame && !!Gardens.current();
+  menuOpen = true;
+  sel = null; cancelDrag(); closeSheets();
+  renderGardenList();
+  const el = $('gardens');
+  el.hidden = false;
+  el.scrollTop = 0;
+}
+function closeGardens() {
+  menuOpen = false;
+  $('gardens').hidden = true;
+  lastFrame = performance.now();
+}
+function openGarden(id) {
+  const g = Gardens.byId(id);
+  if (!g) return;
+  for (const m of modalStack.slice()) closeModal(m);
+  Gardens.index.current = id;
+  g.played = Date.now();
+  Gardens.writeIndex();
+  const saved = sanitize(Gardens.readSave(id));
+  S = saved || freshState();
+  sel = null; cancelDrag(); closeSheets();
+  discQueue.length = 0; offlinePending = 0; hiddenAt = 0;
+  renderGrid(true); applyBiome(); updateTelemetry(); applyTelemetryVisibility(); updateHUD();
+  updateGardenName();
+  closeGardens();
+  if (!S.introDone) openModal('modal-intro');
+  else if (saved) {
+    const away = (Date.now() - S.lastSeen) / 1000;
+    if (away > 1) grantOffline(away, away >= CFG.OFFLINE_MIN);
+  }
+  save(true);
+}
+
+let nameResolve = null;
+function askName(o) {                            // resolves with a clean name, or null when cancelled
+  if (nameResolve) { nameResolve(null); nameResolve = null; }
+  return new Promise(resolve => {
+    nameResolve = resolve;
+    setText('nm-kicker', o.kicker);
+    setText('nm-title', o.title);
+    const input = $('nm-input');
+    input.value = o.value || '';
+    input.placeholder = o.placeholder || '';
+    $('nm-ok').textContent = o.ok || 'OK';
+    openModal('modal-name');
+    setTimeout(() => { try { input.focus({ preventScroll: true }); input.select(); } catch (e) { /* ignore */ } }, 80);
+  });
+}
+function finishName(v) {
+  if (!nameResolve) return;
+  const r = nameResolve;
+  nameResolve = null;
+  closeModal('modal-name');
+  r(v);
+}
+$('nm-ok').addEventListener('click', () => {
+  const input = $('nm-input');
+  Sfx.tap();
+  finishName(cleanName(input.value) || cleanName(input.placeholder) || 'My Garden');
+});
+$('nm-cancel').addEventListener('click', () => { Sfx.tap(); finishName(null); });
+$('nm-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('nm-ok').click(); } });
+
+$('garden-new').addEventListener('click', async () => {
+  if (Gardens.index.list.length >= MAX_GARDENS) return;
+  Sfx.tap();
+  const first = !Gardens.index.list.length;
+  const name = await askName({
+    kicker: 'New garden', title: 'Name your garden', ok: 'Plant it',
+    value: first ? 'My Garden' : '',
+    placeholder: NAME_IDEAS[Math.floor(Math.random() * NAME_IDEAS.length)],
+  });
+  if (!name) return;
+  const g = Gardens.add(name);
+  if (g) { Sfx.reward(); openGarden(g.id); }
+});
+
+let optionsId = null;
+function openGardenOptions(id) {
+  const g = Gardens.byId(id);
+  if (!g) return;
+  optionsId = id;
+  setText('ga-title', g.name);
+  setText('ga-sub', 'Planted on ' + new Date(g.created).toLocaleDateString());
+  Sfx.tap();
+  openModal('modal-garden');
+}
+$('ga-close').addEventListener('click', () => { Sfx.tap(); closeModal('modal-garden'); });
+$('ga-rename').addEventListener('click', async () => {
+  const g = Gardens.byId(optionsId);
+  closeModal('modal-garden');
+  if (!g) return;
+  const name = await askName({ kicker: 'Rename', title: 'A new name for ' + g.name, ok: 'Save', value: g.name, placeholder: g.name });
+  if (!name) return;
+  Gardens.rename(g.id, name);
+  renderGardenList(); updateGardenName();
+  if (NATIVE) backupNow();
+});
+$('ga-reset').addEventListener('click', async () => {
+  const g = Gardens.byId(optionsId);
+  closeModal('modal-garden');
+  if (!g) return;
+  const ok = await confirmDialog({
+    kicker: 'Start over', emoji: '🍂', title: 'Start ' + g.name + ' over?',
+    body: 'Its plants, sunlight, gems, Spirit Seeds and Herbarium will be erased. Your other gardens stay as they are.\nThis can\'t be undone.',
+    ok: 'Start over', okClass: 'btn-danger', cancel: 'Keep it',
+  });
+  if (!ok) return;
+  Gardens.writeSave(g.id, JSON.stringify(freshState()));
+  renderGardenList();
+  if (NATIVE) backupNow();
+});
+$('ga-delete').addEventListener('click', async () => {
+  const g = Gardens.byId(optionsId);
+  closeModal('modal-garden');
+  if (!g) return;
+  const ok = await confirmDialog({
+    kicker: 'Delete', emoji: '🍂', title: 'Delete ' + g.name + '?',
+    body: 'The whole garden goes, with its Herbarium and Spirit Seeds. Your other gardens stay.\nThis can\'t be undone.',
+    ok: 'Delete it', okClass: 'btn-danger', cancel: 'Keep it',
+  });
+  if (!ok) return;
+  if (g.id === Gardens.index.current) menuFromGame = false;
+  Gardens.remove(g.id);
+  renderGardenList();
+  if (NATIVE) backupNow();
+});
+$('btn-gardens').addEventListener('click', () => { Sfx.tap(); openGardens(true); });
+$('set-gardens').addEventListener('click', () => { Sfx.tap(); openGardens(true); });
 $('privacy-options').addEventListener('click', () => { if (NATIVE) NATIVE.showPrivacyOptions(); });
 if (IS_APP) document.addEventListener('contextmenu', e => e.preventDefault());
 window.FloraGame = { handleBack, onPause: onHidden, onResume: onVisible, deliverPurchase, ready: false };
@@ -1983,7 +2318,9 @@ if (window.ResizeObserver) new ResizeObserver(() => FX.resize()).observe(device)
 
 /* ---------- Boot ---------- */
 function initGame(hotState) {               // v1 name kept
-  const saved = sanitize(hotState || Store.read());
+  Gardens.load();
+  const cur = Gardens.current();
+  const saved = sanitize(hotState || (cur ? Gardens.readSave(cur.id) : null));
   S = saved || defaultState();
   buildGrid();
   buildShop();
@@ -1995,11 +2332,10 @@ function initGame(hotState) {               // v1 name kept
   updateTelemetry();
   applyTelemetryVisibility();
   updateHUD();
-  if (!S.introDone) openModal('modal-intro');
-  else if (saved && !hotState) {
-    const away = (Date.now() - S.lastSeen) / 1000;
-    if (away > 1) grantOffline(away, away >= CFG.OFFLINE_MIN);
-  }
+  updateGardenName();
+  // A live update of the hosted page carries on in the same garden; every real start opens the menu.
+  if (hotState && cur) { if (!S.introDone) openModal('modal-intro'); }
+  else openGardens(false);
   requestAnimationFrame(t => { lastFrame = t; requestAnimationFrame(frame); });
   window.FloraGame.ready = true;
   if (NATIVE) NATIVE.appReady();
@@ -2017,11 +2353,11 @@ const hot = window.claude && window.claude.hot;
 if (hot && typeof hot.snapshot === 'function') { try { hot.snapshot(() => ({ state: S })); } catch (e) { /* ignore */ } }
 const start = data => initGame(data && data.state ? data.state : null);
 async function bootApp() {
-  // The app restores its native backup if the WebView's storage was wiped.
-  if (!Store.readRaw()) {
+  // The app restores its native copy of every garden if the WebView's storage was wiped.
+  if (!lsGet(GARDENS_KEY) && !lsGet(CFG.SAVE_KEY)) {
     try {
       const raw = await NATIVE.restoreBackup();
-      if (raw) localStorage.setItem(CFG.SAVE_KEY, raw);
+      if (raw) Gardens.restoreBundle(raw);
     } catch (e) { /* no backup yet */ }
   }
   start({});

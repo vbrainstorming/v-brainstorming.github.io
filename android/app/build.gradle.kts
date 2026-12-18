@@ -13,7 +13,7 @@ android {
         targetSdk = 36
         // The GitHub workflow passes its run number, so every build is newer than the last.
         versionCode = (System.getenv("FLORA_VERSION_CODE") ?: "1").toInt()
-        versionName = "1.0.0"
+        versionName = "1.1.0"
     }
 
     buildTypes {

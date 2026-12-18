@@ -11,6 +11,7 @@ Flora Merge: Sanctuary Tycoon is a calm merge-and-grow game set in a glowing nig
 
 Plant seeds, then drag two matching plants together to grow something new. A Sprout becomes a Fern, a Fern becomes a Tulip, and on it goes through Sunflowers, Hibiscus, Ancient Oaks and Sakura Spirits, all the way to the World Tree.
 
+• Your own gardens: give each garden a name, keep several on one phone, and pick one up whenever you like.
 • Merge to evolve: drag a plant onto its twin. Eight species, each with its own corner of the garden.
 • Grow sunlight: every plant makes sunlight, and your garden keeps growing while you're away (at half speed, for a while).
 • Build your Greenhouse: Sun Lenses, the Wind Sower, Rich Soil and Pollinator Bees help the garden tend itself.
