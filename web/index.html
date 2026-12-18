@@ -1,0 +1,2035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flora Merge: Sanctuary Tycoon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1d26">
+<!-- @@FONTS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@1,500;1,600&family=Poppins:wght@500;700&display=swap">
+<!-- @@/FONTS -->
+<style>
+/* Layout: one-screen phone sanctuary. HUD rail, biome banner, 4x4 soil plots, action deck;
+   sheets and cards slide over it. A single dark night-garden world, by choice. */
+:root {
+  /* Color: the original Flora Merge tokens, kept */
+  --bg-grad: linear-gradient(160deg, #0f2027, #203a43, #2c5364);
+  --card-bg: rgba(255, 255, 255, 0.08);
+  --accent: #4ade80;   /* growth, primary action */
+  --gold: #fbbf24;     /* sunlight */
+  --gem: #38bdf8;      /* eco-gems */
+  --text: #f8fafc;
+  /* Color: added in v2 */
+  --spirit: #f0abfc;   /* spirit seeds, rebloom */
+  --muted: #9fbab5;    /* teal-leaning grey for secondary copy */
+  --ink: #0f172a;      /* text on bright buttons */
+  --line: rgba(255, 255, 255, 0.12);
+  --panel: #0e202c;
+  --panel-hi: #15303f;
+  --danger: #fb7185;
+  --paper: #e6ecd6;    /* herbarium sheet */
+  --paper-ink: #24311f;
+  --paper-mute: #66735a;
+  /* Type */
+  --font-ui: "Poppins", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-label: "Lora", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  color-scheme: dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@property --biome-a { syntax: "<color>"; inherits: true; initial-value: #12313a; }
+@property --biome-b { syntax: "<color>"; inherits: true; initial-value: #0b1d26; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overscroll-behavior: none; }
+body {
+  font-family: var(--font-body);
+  background-color: #0f2027;
+  background-image: var(--bg-grad);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+/* ---------- Device shell ---------- */
+#device {
+  --biome-a: #12313a;
+  --biome-b: #0b1d26;
+  --biome-ink: #bbf7d0;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  max-height: 880px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  overflow: hidden;
+  overflow: clip;              /* clip, not a scroll container: nothing can slide the board out of view */
+  background:
+    radial-gradient(120% 55% at 50% -10%, rgba(255, 236, 170, 0.10), transparent 60%),
+    linear-gradient(172deg, var(--biome-a), var(--biome-b));
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  transition: --biome-a 1.4s ease, --biome-b 1.4s ease;
+}
+#device::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 40%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(80% 70% at 50% 0%, rgba(251, 191, 36, 0.22), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+#device.boosted::after { opacity: 1; }
+@media (max-width: 520px) {
+  body { align-items: stretch; }
+  #device { max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+}
+#ambient, #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ambient { z-index: 0; }
+#fx { z-index: 55; }
+.topbar, .hud, .sanctuary-banner, .grid-wrap, .deck { position: relative; z-index: 1; }
+
+/* ---------- Top bar ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; }
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--font-ui); font-weight: 700; font-size: 19px; letter-spacing: 0.2px; white-space: nowrap; }
+.brand-mark { font-size: 20px; }
+.spirit-chip {
+  font-family: var(--font-ui); font-size: 12px; font-weight: 500; color: var(--spirit);
+  padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(240, 171, 252, 0.4); background: rgba(240, 171, 252, 0.10);
+  font-variant-numeric: tabular-nums;
+}
+.top-actions { display: flex; gap: 6px; flex: none; }
+.icon-btn {
+  position: relative; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card-bg); font-size: 18px; line-height: 1; display: grid; place-items: center; cursor: pointer;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn:focus-visible, .btn:focus-visible, .up-buy:focus-visible, .cell:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.icon-btn .dot {
+  position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 0 2px var(--biome-b), 0 0 8px var(--gold);
+  transform: scale(0); transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.icon-btn .dot.show { transform: scale(1); }
+
+/* ---------- Resource HUD (original layout) ---------- */
+.hud {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  background: var(--card-bg); padding: 10px 8px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: box-shadow 0.6s ease;
+}
+#device.boosted .hud { box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 0 26px rgba(251, 191, 36, 0.16); }
+.stat-box { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.75; white-space: nowrap; }
+.stat-val { display: inline-block; font-family: var(--font-ui); font-size: 19px; font-weight: 700; margin-top: 2px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.gold-text { color: var(--gold); }
+.rate-text { color: var(--accent); }
+.gem-text { color: var(--gem); }
+
+/* ---------- Sanctuary banner (original) ---------- */
+.sanctuary-banner {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 60px;
+  background: linear-gradient(135deg, rgba(74, 222, 128, 0.18), rgba(56, 189, 248, 0.15));
+  border: 1px solid rgba(74, 222, 128, 0.35); border-radius: 16px; padding: 9px 12px 9px 14px;
+}
+.biome-info { min-width: 0; }
+.biome-info h3 { font-family: var(--font-ui); font-size: 14.5px; font-weight: 700; color: var(--biome-ink); text-wrap: balance; }
+.biome-info p { font-size: 11.5px; opacity: 0.9; margin-top: 2px; line-height: 1.35; }
+.boost-badge {
+  flex: none; background: rgba(251, 191, 36, 0.2); border: 1px solid var(--gold); color: var(--gold);
+  padding: 5px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.boost-badge.active { background: var(--gold); color: var(--ink); box-shadow: 0 0 16px rgba(251, 191, 36, 0.55); animation: badgePulse 1.6s ease-in-out infinite; }
+@keyframes badgePulse { 50% { box-shadow: 0 0 4px rgba(251, 191, 36, 0.3); } }
+
+/* ---------- 4x4 merge grid ---------- */
+.grid-wrap { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+.grid-container {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  width: 100%; max-width: 100%; touch-action: none; container-type: inline-size;
+}
+@supports (width: 1cqh) { .grid-container { width: min(100cqw, 100cqh); } }
+.cell {
+  position: relative; aspect-ratio: 1 / 1; max-width: 100%; min-width: 0;
+  border-radius: 18px; border: 2px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(70% 70% at 50% 62%, var(--glow, transparent), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 -8px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  cursor: pointer; -webkit-touch-callout: none; outline: none;
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.25s ease;
+}
+.cell::before { /* soil dimple */
+  content: ""; position: absolute; left: 27%; right: 27%; bottom: 17%; height: 13%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.42), transparent); pointer-events: none;
+}
+.cell.filled { border-color: var(--edge); }
+.cell:active { transform: scale(0.94); }
+.cell.selected { border-color: var(--gold); background: rgba(251, 191, 36, 0.15); box-shadow: 0 0 15px rgba(251, 191, 36, 0.4); }
+.cell.target { border-color: rgba(251, 191, 36, 0.9); animation: targetPulse 1s ease-in-out infinite; }
+.cell.drag-over { transform: scale(1.07); border-color: var(--text); }
+.cell.drag-over.target { border-color: var(--gold); box-shadow: 0 0 24px rgba(251, 191, 36, 0.65); }
+.cell.drag-src .cell-emoji, .cell.drag-src .cell-lvl { opacity: 0.22; }
+.aura { position: absolute; inset: 11%; border-radius: 50%; pointer-events: none; opacity: 0; }
+.cell[data-tier="6"] .aura, .cell[data-tier="7"] .aura {
+  opacity: 0.5; filter: blur(7px); animation: spin 7s linear infinite;
+  background: conic-gradient(from 0deg, transparent 0 15%, var(--tc) 25%, transparent 40% 65%, var(--tc) 75%, transparent 90%);
+}
+.cell[data-tier="8"] .aura {
+  opacity: 0.95; filter: blur(6px); animation: spin 4.5s linear infinite;
+  background: conic-gradient(from 0deg, #fde68a, transparent 18%, #fbbf24 35%, transparent 52%, #fef9c3 70%, transparent 86%, #fde68a);
+}
+.cell-emoji { position: relative; z-index: 1; font-size: 30px; line-height: 1; transform-origin: 50% 85%; }
+.bob { display: inline-block; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.35)); transform-origin: 50% 90%; animation: breathe 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.cell-lvl {
+  position: relative; z-index: 1; font-family: var(--font-ui); font-size: 10px; font-weight: 500; letter-spacing: 0.3px;
+  background: rgba(0, 0, 0, 0.45); padding: 1px 7px; border-radius: 8px; margin-top: 4px;
+}
+.cell:not(.filled) .cell-lvl { display: none; }
+@supports (font-size: 1cqw) {
+  .cell-emoji { font-size: 11.5cqw; }
+  .cell-lvl { font-size: max(9px, 2.7cqw); }
+}
+.cell.pop .cell-emoji { animation: pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.cell.spawn .cell-emoji { animation: sprout 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.cell.land .cell-emoji { animation: land 0.3s ease-out both; }
+.cell.hint .cell-emoji { animation: wiggle 0.5s ease-in-out 3; }
+@keyframes breathe { 0%, 100% { transform: translateY(0) scale(1) rotate(0deg); } 50% { transform: translateY(-3%) scale(1.05) rotate(-2.5deg); } }
+@keyframes pop { 0% { transform: scale(0.25) rotate(-25deg); } 55% { transform: scale(1.32) rotate(8deg); } 80% { transform: scale(0.94) rotate(-3deg); } 100% { transform: scale(1) rotate(0deg); } }
+@keyframes sprout { 0% { transform: translateY(35%) scale(0); opacity: 0; } 70% { transform: translateY(-6%) scale(1.12); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes land { 0% { transform: scale(0.75); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-12deg) scale(1.08); } 75% { transform: rotate(12deg) scale(1.08); } }
+@keyframes targetPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); } 50% { box-shadow: 0 0 16px 2px rgba(251, 191, 36, 0.45); } }
+@keyframes spin { to { transform: rotate(1turn); } }
+#ghost {
+  position: absolute; left: 0; top: 0; z-index: 36; pointer-events: none; line-height: 1; font-size: 48px;
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.45)); will-change: transform;
+}
+.toast {
+  position: absolute; left: 50%; top: 2px; z-index: 45; max-width: calc(100% - 24px);
+  transform: translate(-50%, -8px); opacity: 0; pointer-events: none;
+  padding: 7px 14px; border-radius: 999px; background: rgba(8, 18, 26, 0.92); border: 1px solid var(--line);
+  font-family: var(--font-ui); font-weight: 500; font-size: 13px; text-align: center; white-space: nowrap;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Action deck (original buttons) ---------- */
+.deck { display: flex; flex-direction: column; gap: 8px; }
+.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.btn {
+  position: relative; overflow: hidden; border: none; border-radius: 14px; padding: 11px 10px 12px;
+  font-family: var(--font-ui); font-weight: 500; font-size: 13px; line-height: 1.15; text-align: center;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--ink); touch-action: manipulation;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28), 0 10px 22px rgba(0, 0, 0, 0.22);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.2s ease;
+}
+.btn:active { transform: translateY(3px) scale(0.985); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28), 0 4px 10px rgba(0, 0, 0, 0.2); }
+.btn sub { font-family: var(--font-body); font-size: 10.5px; font-weight: 500; opacity: 0.82; line-height: 1.2; vertical-align: baseline; }
+.btn-spawn { background: var(--accent); grid-column: span 2; font-size: 16px; padding-bottom: 16px; }
+.btn-ad { background: var(--gold); }
+.btn-iap { background: var(--gem); }
+.btn-spirit { background: var(--spirit); }
+.btn-danger { background: var(--danger); }
+.btn-ghost { background: rgba(255, 255, 255, 0.1); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+.btn.is-off { filter: saturate(0.35) brightness(0.78); }
+.btn:disabled { filter: saturate(0.2) brightness(0.65); cursor: default; }
+.btn.shine::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+  transform: translateX(-120%); animation: shine 3s ease-in-out infinite;
+}
+@keyframes shine { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.free-bar { position: absolute; left: 16px; right: 16px; bottom: 6px; height: 4px; border-radius: 4px; background: rgba(15, 23, 42, 0.18); overflow: hidden; }
+.free-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: rgba(15, 23, 42, 0.55); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Publisher telemetry (original, now a DEV strip) ---------- */
+.telemetry {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 8px;
+  background: rgba(0, 0, 0, 0.45); border-radius: 12px; padding: 7px 12px; font-size: 11px; color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+.telemetry span strong { color: #e2e8f0; }
+.dev-chip { font-size: 9px; font-weight: 800; letter-spacing: 0.8px; padding: 2px 5px; border-radius: 5px; background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+/* ---------- Floating feedback ---------- */
+.floater {
+  position: absolute; left: 0; top: 0; z-index: 56; pointer-events: none; white-space: nowrap;
+  font-family: var(--font-ui); font-weight: 700; font-size: 14px; color: var(--gold);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); will-change: transform, opacity;
+}
+.floater.gem { color: var(--gem); }
+.floater.leaf, .floater.bee { font-size: 18px; }
+.floater.big { font-size: 26px; }
+
+/* ---------- Bottom sheets ---------- */
+.backdrop { position: absolute; inset: 0; z-index: 40; background: rgba(3, 10, 16, 0.62); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+.backdrop.show { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 86%;
+  display: flex; flex-direction: column;
+  padding-top: 6px; padding-bottom: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: linear-gradient(180deg, var(--panel-hi), var(--panel));
+  border-top: 1px solid var(--line); border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.45);
+  transform: translateY(104%); visibility: hidden;
+  transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1), visibility 0s linear 0.34s;
+}
+.sheet.open { transform: none; visibility: visible; transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1), visibility 0s; }
+.sheet-handle { flex: none; width: 42px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.22); margin: 4px auto 8px; }
+.sheet-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.sheet-head h2 { font-family: var(--font-ui); font-weight: 700; font-size: 21px; text-wrap: balance; }
+.sheet-head p { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.sheet-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding: 8px 2px 4px; }
+
+/* Greenhouse */
+.up-list { display: flex; flex-direction: column; gap: 8px; }
+.up-row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.up-row.locked { opacity: 0.55; }
+.up-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; background: rgba(0, 0, 0, 0.25); }
+.up-name { font-family: var(--font-ui); font-weight: 500; font-size: 15px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.up-lvl { font-size: 11.5px; color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; }
+.up-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.38; }
+.up-buy {
+  min-width: 84px; padding: 9px 10px; border-radius: 12px; border: none; cursor: pointer;
+  background: var(--gold); color: var(--ink); font-family: var(--font-ui); font-weight: 700; font-size: 13px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.up-buy:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); }
+.up-buy:disabled { background: rgba(255, 255, 255, 0.1); color: var(--muted); box-shadow: none; cursor: default; transform: none; }
+.rebloom {
+  display: grid; gap: 8px; margin-top: 4px; padding: 14px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(240, 171, 252, 0.16), rgba(56, 189, 248, 0.1));
+  border: 1px solid rgba(240, 171, 252, 0.35);
+}
+.rebloom h3 { font-family: var(--font-ui); font-size: 16px; font-weight: 700; color: var(--spirit); }
+.rebloom p { font-size: 12.5px; color: #d5e3e0; line-height: 1.45; }
+.rb-bonus { font-size: 12px; color: var(--spirit); font-weight: 500; font-variant-numeric: tabular-nums; }
+.progress { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--spirit)); transition: width 0.5s ease; }
+
+/* Herbarium: pressed-specimen sheets */
+.herb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; padding-top: 6px; }
+.specimen {
+  position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0;
+  padding: 12px 12px 14px; border-radius: 4px;
+  background-color: var(--paper); color: var(--paper-ink);
+  background-image:
+    radial-gradient(120% 80% at 25% 0%, rgba(255, 255, 255, 0.4), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(60, 70, 40, 0.035) 0 1px, transparent 1px 4px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 10px 18px rgba(0, 0, 0, 0.3);
+  transform: rotate(-0.6deg);
+}
+.specimen:nth-child(even) { transform: rotate(0.5deg); }
+.specimen::before { /* tape holding the specimen */
+  content: ""; position: absolute; top: -7px; left: 50%; width: 46px; height: 14px; border-radius: 2px;
+  transform: translateX(-50%) rotate(-3deg); background: var(--tc, #cbd5a1); opacity: 0.6;
+}
+.spec-no { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--paper-mute); font-variant-numeric: tabular-nums; }
+.spec-emoji { font-size: 38px; line-height: 1.1; margin: 4px 0 2px; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.18)); }
+.spec-latin { font-family: var(--font-label); font-style: italic; font-weight: 600; font-size: 15px; line-height: 1.15; overflow-wrap: anywhere; }
+.spec-name { font-family: var(--font-ui); font-weight: 500; font-size: 12px; color: var(--paper-mute); }
+.spec-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; margin-top: 5px; padding-top: 6px; border-top: 1px dashed rgba(36, 49, 31, 0.28); font-size: 10.5px; }
+.spec-meta div { display: contents; }
+.spec-meta dt { color: var(--paper-mute); text-transform: uppercase; letter-spacing: 0.6px; font-size: 9px; align-self: center; }
+.spec-meta dd { font-weight: 500; font-variant-numeric: tabular-nums; }
+.spec-lore { font-family: var(--font-label); font-style: italic; font-size: 12px; line-height: 1.35; color: #3d4a35; margin-top: 5px; }
+.specimen.unknown {
+  background: rgba(255, 255, 255, 0.04); background-image: none; color: var(--muted); box-shadow: none;
+  border: 1px dashed rgba(255, 255, 255, 0.2); align-items: center; justify-content: center; text-align: center; min-height: 172px;
+}
+.specimen.unknown::before { display: none; }
+.specimen.unknown .spec-no { color: var(--muted); }
+.specimen.unknown .spec-emoji { filter: brightness(0) opacity(0.5); }
+.specimen.unknown .spec-latin { font-family: var(--font-ui); font-style: normal; font-weight: 500; font-size: 13px; }
+.spec-hint { font-size: 11px; line-height: 1.35; }
+
+/* Settings */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); font-size: 14px; cursor: pointer; }
+.toggle-row small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.switch { position: relative; flex: none; width: 46px; height: 28px; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.switch i { position: absolute; inset: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.16); transition: background 0.2s ease; pointer-events: none; }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--text); transition: transform 0.2s ease; }
+.switch input:checked + i { background: var(--accent); }
+.switch input:checked + i::after { transform: translateX(18px); }
+.switch input:focus-visible + i { outline: 2px solid var(--text); outline-offset: 2px; }
+.link-row { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; text-decoration: none; }
+.link-row .chev { font-size: 18px; line-height: 1; opacity: 0.6; }
+.stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stats-grid div { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); }
+.stats-grid dt { font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); }
+.stats-grid dd { font-family: var(--font-ui); font-weight: 500; font-size: 16px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.fine { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.version { text-align: center; }
+
+/* ---------- Modals ---------- */
+.modal {
+  position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(3, 10, 16, 0.74); opacity: 0; pointer-events: none; visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+.modal.show { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity 0.25s ease, visibility 0s; }
+.card {
+  width: 100%; max-width: 340px; max-height: 100%; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 22px 18px 18px; border-radius: 24px; text-align: center;
+  background: linear-gradient(180deg, #15303f, #0e2230); border: 1px solid var(--line); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+  transform: translateY(14px) scale(0.94); transition: transform 0.4s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+.modal.show .card { transform: none; }
+.card h2 { font-family: var(--font-ui); font-size: 22px; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+.card p { font-size: 13.5px; color: #d5e3e0; line-height: 1.45; white-space: pre-line; }
+.kicker { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 700; color: var(--gold); }
+.big-emoji { font-size: 52px; line-height: 1.1; }
+.big-amount { font-family: var(--font-ui); font-size: 34px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+.card-actions { display: flex; gap: 8px; margin-top: 4px; }
+.card-actions .btn { flex: 1 1 0; min-width: 0; font-size: 14px; animation: fadeUp 0.3s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } }
+.binomial { font-family: var(--font-label); font-style: italic; font-weight: 500; font-size: 16px; color: #e7f3dc; }
+
+.disc-stage { position: relative; width: 150px; height: 150px; margin: 0 auto; display: grid; place-items: center; }
+.disc-rays {
+  position: absolute; inset: -18px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--ray, rgba(251, 191, 36, 0.28)) 0deg 9deg, transparent 9deg 24deg);
+  -webkit-mask: radial-gradient(closest-side, #000 35%, transparent 100%); mask: radial-gradient(closest-side, #000 35%, transparent 100%);
+  animation: spin 14s linear infinite;
+}
+.disc-glow { position: absolute; inset: 24px; border-radius: 50%; background: radial-gradient(closest-side, var(--ray-core, rgba(253, 230, 138, 0.55)), transparent); }
+.disc-emoji { position: relative; font-size: 78px; line-height: 1; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45)); }
+.modal.show .disc-emoji { animation: discIn 0.8s cubic-bezier(0.2, 1.5, 0.35, 1) both; }
+@keyframes discIn { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: none; } }
+.disc-no { font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.disc-stats { display: flex; justify-content: center; gap: 14px; font-family: var(--font-ui); font-weight: 500; font-size: 15px; }
+
+.intro-card { gap: 12px; }
+.intro-emoji { font-size: 64px; line-height: 1; }
+.intro-title { font-family: var(--font-ui); font-size: 32px; font-weight: 700; line-height: 1; }
+.intro-list { list-style: none; display: grid; gap: 8px; text-align: left; margin: 4px 0; }
+.intro-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 13px; line-height: 1.38; color: #d5e3e0; }
+.intro-list li > span:first-child { font-size: 22px; text-align: center; }
+
+/* Simulated rewarded video */
+.ad-card {
+  position: relative; width: 100%; max-width: 320px; max-height: 100%; aspect-ratio: 9 / 14; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center;
+  border-radius: 22px; border: 1px solid var(--line);
+  background: linear-gradient(160deg, #1e3a2f, #3b2a5a 55%, #6d2850);
+}
+.ad-tag { position: absolute; top: 12px; left: 12px; font-size: 10px; font-weight: 800; letter-spacing: 1px; padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.4); }
+.ad-ring { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; }
+.ad-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ad-ring circle { fill: none; stroke-width: 3.5; }
+.ad-ring .track { stroke: rgba(255, 255, 255, 0.2); }
+.ad-ring .prog { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 100; }
+.ad-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-ui); font-weight: 700; font-size: 14px; }
+@keyframes adRing { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.ad-art { font-size: 70px; line-height: 1; animation: floaty 2.4s ease-in-out infinite; }
+@keyframes floaty { 50% { transform: translateY(-8px) rotate(4deg); } }
+.ad-title { font-family: var(--font-ui); font-weight: 700; font-size: 20px; }
+.ad-desc { font-size: 12.5px; color: #e9d5ff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<!-- @@BODY@@ -->
+<div id="device">
+  <canvas id="ambient" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">🌿</span><span>Flora Merge</span><span class="spirit-chip" id="spirit-chip" title="Spirit Seeds" hidden>✦ 0</span></div>
+    <nav class="top-actions" aria-label="Menus">
+      <button class="icon-btn" id="btn-codex" type="button" aria-label="Herbarium">📖</button>
+      <button class="icon-btn" id="btn-shop" type="button" aria-label="Greenhouse">🏡<span class="dot" id="shop-dot"></span></button>
+      <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings">⚙️</button>
+    </nav>
+  </header>
+
+  <!-- Resource HUD -->
+  <section class="hud" aria-label="Resources">
+    <div class="stat-box"><span class="stat-label">Sunlight</span><span class="stat-val gold-text" id="sunlight">50</span></div>
+    <div class="stat-box"><span class="stat-label">Sunlight / Sec</span><span class="stat-val rate-text" id="sps">0/s</span></div>
+    <div class="stat-box"><span class="stat-label">Eco-Gems</span><span class="stat-val gem-text" id="gems">10</span></div>
+  </section>
+
+  <!-- Meta progression banner -->
+  <section class="sanctuary-banner">
+    <div class="biome-info">
+      <h3 id="biome-name">Tier 1: Dewdrop Meadow</h3>
+      <p id="biome-desc" aria-live="polite">Drag one Sprout onto the other to merge!</p>
+    </div>
+    <div class="boost-badge" id="boost-timer">1x Speed</div>
+  </section>
+
+  <!-- 4x4 interactive merge grid -->
+  <section class="grid-wrap">
+    <div class="grid-container" id="grid" role="group" aria-label="Sanctuary plots"></div>
+    <div class="toast" id="toast" role="status"></div>
+  </section>
+
+  <!-- Actions and monetization -->
+  <section class="deck">
+    <div class="controls">
+      <button class="btn btn-spawn" id="spawn-btn" type="button">
+        <span>🌱 Plant Seed (Cost: <span id="spawn-cost" class="num">7</span> ☀️)</span>
+        <sub id="spawn-sub">Fills an empty sanctuary plot</sub>
+        <span class="free-bar" id="sow-bar" hidden><i id="sow-fill"></i></span>
+      </button>
+      <button class="btn btn-ad" id="ad-btn" type="button">
+        <span id="ad-main">🎬 2x Sun Boost (2m)</span>
+        <sub id="ad-sub">Rewarded Ad (+5 Gems)</sub>
+      </button>
+      <button class="btn btn-iap" id="vip-btn" type="button">
+        <span>💎 Auto-Merge &amp; +<span id="vip-amt" class="num">1K</span> ☀️</span>
+        <sub id="vip-sub">VIP Action (15 Gems / $0.99)</sub>
+      </button>
+    </div>
+    <!-- Real-time publisher analytics simulator -->
+    <div class="telemetry" id="telemetry">
+      <span class="dev-chip">DEV</span>
+      <span>Merges: <strong id="stat-merges">0</strong></span>
+      <span>Ad Views: <strong id="stat-ads">0</strong></span>
+      <span>IAP: <strong id="stat-iap">0</strong></span>
+      <span>Est. LTV: <strong id="stat-ltv">$0.00</strong></span>
+    </div>
+  </section>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="ghost" aria-hidden="true" hidden></div>
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- Greenhouse -->
+  <section class="sheet" id="sheet-shop" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div><h2 id="shop-title">Greenhouse</h2><p>Upgrades last until you Rebloom.</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="up-list" id="up-list"></div>
+      <div class="rebloom" id="rebloom-card">
+        <h3 id="rb-title">🌸 Rebloom</h3>
+        <div class="progress" aria-hidden="true"><i id="rb-progress"></i></div>
+        <p id="rb-desc">Grow a World Tree to unlock Rebloom.</p>
+        <div class="rb-bonus" id="rb-bonus">Spirit Seeds: ✦0</div>
+        <button class="btn btn-spirit" id="rb-btn" type="button" disabled>Locked</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Herbarium -->
+  <section class="sheet" id="sheet-codex" role="dialog" aria-modal="true" aria-labelledby="codex-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div><h2 id="codex-title">Herbarium</h2><p id="codex-count">1 of 8 species pressed</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body"><div class="herb-grid" id="herb-grid"></div></div>
+  </section>
+
+  <!-- Settings -->
+  <section class="sheet" id="sheet-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div><h2 id="settings-title">Settings</h2><p>Flora Merge: Sanctuary Tycoon</p></div>
+      <button class="icon-btn" type="button" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="sheet-body">
+      <label class="toggle-row" for="set-sound"><span>🔊 Sound</span><span class="switch"><input type="checkbox" id="set-sound"><i></i></span></label>
+      <label class="toggle-row" for="set-haptics"><span>📳 Haptics<small>Vibration on supported phones</small></span><span class="switch"><input type="checkbox" id="set-haptics"><i></i></span></label>
+      <label class="toggle-row" for="set-telemetry" id="row-telemetry"><span>📊 Publisher telemetry<small>The DEV strip under the buttons</small></span><span class="switch"><input type="checkbox" id="set-telemetry"><i></i></span></label>
+      <button class="toggle-row link-row" id="privacy-options" type="button" hidden><span>🛡️ Ad privacy choices<small>Change how ads may use your data</small></span><span class="chev" aria-hidden="true">›</span></button>
+      <a class="toggle-row link-row" id="privacy-link" href="#" target="_blank" rel="noopener" hidden><span>📄 Privacy policy</span><span class="chev" aria-hidden="true">↗</span></a>
+      <dl class="stats-grid" id="life-stats"></dl>
+      <p class="fine" id="settings-fine">Progress saves on this device. Ads and purchases in this build are simulated.</p>
+      <button class="btn btn-danger" id="reset-btn" type="button">Reset all progress</button>
+      <p class="fine version" id="app-version">v2.1</p>
+    </div>
+  </section>
+
+  <!-- First launch -->
+  <div class="modal" id="modal-intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="card intro-card">
+      <div class="intro-emoji" aria-hidden="true">🌱</div>
+      <h1 class="intro-title" id="intro-title">Flora Merge</h1>
+      <div class="binomial">Sanctuary Tycoon</div>
+      <ul class="intro-list">
+        <li><span aria-hidden="true">🌿</span><span><b>Drag</b> a plant onto its twin to evolve it.</span></li>
+        <li><span aria-hidden="true">☀️</span><span>Plants make <b>sunlight</b>. Spend it on seeds and Greenhouse upgrades.</span></li>
+        <li><span aria-hidden="true">✨</span><span>Press all <b>8 species</b> into your Herbarium and grow the World Tree.</span></li>
+      </ul>
+      <button class="btn btn-spawn" id="intro-go" type="button">Start growing</button>
+    </div>
+  </div>
+
+  <!-- Discovery -->
+  <div class="modal" id="modal-discovery" role="dialog" aria-modal="true" aria-labelledby="disc-name">
+    <div class="card">
+      <div class="kicker">New species discovered</div>
+      <div class="disc-stage" aria-hidden="true"><div class="disc-rays"></div><div class="disc-glow"></div><div class="disc-emoji" id="disc-emoji">🌿</div></div>
+      <div class="disc-no" id="disc-no">No. 002</div>
+      <h2 id="disc-name">Fern</h2>
+      <div class="binomial" id="disc-latin">Filix spiralis</div>
+      <p id="disc-lore"></p>
+      <div class="disc-stats"><span class="gold-text">☀️ <span id="disc-sps" class="num">6</span>/s each</span><span class="gem-text" id="disc-gems">+5 💎</span></div>
+      <p class="fine" id="disc-biome"></p>
+      <button class="btn btn-spawn" id="disc-ok" type="button">Add to Herbarium</button>
+    </div>
+  </div>
+
+  <!-- Welcome back -->
+  <div class="modal" id="modal-offline" role="dialog" aria-modal="true" aria-labelledby="off-title">
+    <div class="card">
+      <div class="big-emoji" aria-hidden="true">🌙</div>
+      <div class="kicker">While you were away</div>
+      <h2 id="off-title">Your sanctuary kept growing</h2>
+      <p>You were gone for <b id="off-time">1h</b>. Your plants gathered:</p>
+      <div class="big-amount">☀️ <span id="off-amt">0</span></div>
+      <p class="fine" id="off-note"></p>
+      <div class="card-actions">
+        <button class="btn btn-ghost" id="off-collect" type="button">Collect</button>
+        <button class="btn btn-ad" id="off-double" type="button">🎬 Collect ×2</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm / simulated store -->
+  <div class="modal" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="cf-title">
+    <div class="card">
+      <div class="kicker" id="cf-kicker"></div>
+      <div class="big-emoji" id="cf-emoji" aria-hidden="true"></div>
+      <h2 id="cf-title"></h2>
+      <p id="cf-body"></p>
+      <div class="card-actions">
+        <button class="btn btn-ghost" id="cf-cancel" type="button">Cancel</button>
+        <button class="btn btn-spawn" id="cf-ok" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulated rewarded video -->
+  <div class="modal" id="modal-ad" role="dialog" aria-modal="true" aria-label="Rewarded video">
+    <div class="ad-card">
+      <span class="ad-tag">SPONSORED · TEST AD</span>
+      <div class="ad-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="track" cx="18" cy="18" r="15" pathLength="100"></circle><circle class="prog" id="ad-prog" cx="18" cy="18" r="15" pathLength="100"></circle></svg><span id="ad-count">3</span></div>
+      <div class="ad-art" aria-hidden="true">🌼</div>
+      <div class="ad-title">Your reward is on its way</div>
+      <p class="ad-desc">A rewarded video plays here in the store build.</p>
+    </div>
+  </div>
+</div>
+
+<!-- @@NATIVE@@ -->
+<script>
+/* ==========================================================================
+   Flora Merge: Sanctuary Tycoon · v2.1
+
+   What changed from v1 (same HUD, banner, grid, buttons and telemetry):
+   - Fixed: unlimited rewarded ads (infinite gems + stacking boost), the VIP
+     button granting its bundle for free when you lacked gems, auto-merge
+     skipping discovery rewards, a "ghost sprout" created from two empty plots,
+     and the seed price wall (x1.18 per seed made the World Tree unreachable).
+   - Economy rebuilt and tuned with a simulation: seeds are priced by how many
+     sprout-units this bloom holds, so the World Tree lands around 25 minutes.
+   - New: drag-to-merge (tap-tap still works), autosave + offline earnings,
+     Greenhouse upgrades, Herbarium, Rebloom prestige, particles, synth audio,
+     haptics, and a Monetization adapter where real SDKs plug in.
+   v2.1: the same file runs inside the Android app. native.js (window.FloraNative)
+     supplies AdMob rewarded ads, Google Play purchases, haptics, the back button,
+     pause/resume and a native save backup; on the web everything stays simulated.
+   ========================================================================== */
+(function () {
+'use strict';
+
+/* ---------- Platform: web (artifact / browser) or the Android app ---------- */
+const BUILD = window.FLORA_BUILD || null;    // written by the app build (scripts/build-web.mjs)
+const NATIVE = window.FloraNative || null;   // provided by native.js inside the Android app
+const IS_APP = !!NATIVE;
+// A store test build with no ads SDK yet: a Sun Boost needs no ad (same cooldown and daily limit).
+const FREE_BOOST = !!(BUILD && BUILD.boosts === 'free');
+const WEB_VERSION = '2.1';
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+const SUFFIX = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞';
+  if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 > 0.05 ? n.toFixed(1) : String(Math.floor(n));
+  let i = 0;
+  while (n >= 1000 && i < SUFFIX.length - 1) { n /= 1000; i++; }
+  const s = n >= 100 ? String(Math.floor(n)) : n >= 10 ? (Math.floor(n * 10) / 10).toFixed(1) : (Math.floor(n * 100) / 100).toFixed(2);
+  return s + SUFFIX[i];
+}
+function clock(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
+function human(sec) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  if (h) return h + 'h ' + m + 'm';
+  if (m) return m + 'm';
+  return sec + 's';
+}
+const fmtSec = x => (x < 10 ? x.toFixed(1) : String(Math.round(x))) + 's';
+
+/* ---------- Config: every balance knob lives here ---------- */
+const CFG = {
+  SAVE_KEY: 'floraMerge.save.v2',
+  START_SUN: 50,
+  START_GEMS: 10,
+  // Price of the n-th sprout-unit planted this bloom: SEED_BASE * (1 + n)^SEED_POW.
+  // A Fern seed (Rich Soil) costs the next 2 units, a Tulip the next 4, and so on, minus the discount.
+  SEED_BASE: 7,
+  SEED_POW: 2,
+  SOIL_DISCOUNT: 0.9,       // per tier above Sprout
+  LENS_STEP: 0.25,          // +25% sunlight per Sun Lenses level
+  SOW_BASE: 12, SOW_FACTOR: 0.8, SOW_BANK_SHARE: 0.5,   // Wind Sower never spends more than half your sunlight
+  BEES_BASE: 10, BEES_FACTOR: 0.8,
+  SPIRIT_STEP: 0.15,        // +15% sunlight per Spirit Seed
+  SPIRIT_COEF: 2.5,         // Spirit Seeds from a Rebloom = floor(2.5 * sqrt(sunlight this bloom / 1M))
+  DISCOVERY_GEMS: 5,
+  AD_BOOST_SECONDS: 120, AD_BOOST_CAP: 600, AD_COOLDOWN: 30, AD_DAILY_LIMIT: 20, AD_GEMS: 5,
+  AD_STUB_SECONDS: 3,       // length of the simulated rewarded video
+  AD_REVENUE: 0.04,         // $40 eCPM rewarded video (v1 assumption)
+  VIP_GEMS: 15, VIP_PRICE: 0.99, VIP_SURGE_SECONDS: 300, VIP_SURGE_MIN: 1000,
+  OFFLINE_RATE: 0.5, OFFLINE_CAP: 7200, OFFLINE_MIN: 60,
+  HINT_IDLE: 8,
+};
+
+/* Flora evolution tiers (v1 names, emoji and yields unchanged) */
+const FLORA = [
+  null,
+  { emoji: '🌱', name: 'Sprout',        plural: 'Sprouts',        sps: 2,    color: '#86efac', latin: 'Germinalis prima',     lore: 'Every sanctuary begins with one brave leaf.' },
+  { emoji: '🌿', name: 'Fern',          plural: 'Ferns',          sps: 6,    color: '#4ade80', latin: 'Filix spiralis',       lore: 'Unfurls in slow spirals, sipping the morning dew.' },
+  { emoji: '🌷', name: 'Tulip',         plural: 'Tulips',         sps: 18,   color: '#f472b6', latin: 'Tulipa aurorae',       lore: 'Each cup holds a single drop of sunrise.' },
+  { emoji: '🌻', name: 'Sunflower',     plural: 'Sunflowers',     sps: 55,   color: '#facc15', latin: 'Helianthus perpetuus', lore: 'Follows the light all day long. Stubborn, golden joy.' },
+  { emoji: '🌺', name: 'Hibiscus',      plural: 'Hibiscus',       sps: 160,  color: '#fb7185', latin: 'Hibiscus diurnus',     lore: 'Blooms for a single day and makes every hour count.' },
+  { emoji: '🌳', name: 'Ancient Oak',   plural: 'Ancient Oaks',   sps: 480,  color: '#a3e635', latin: 'Quercus memorialis',   lore: 'Remembers every season the meadow has ever known.' },
+  { emoji: '🌸', name: 'Sakura Spirit', plural: 'Sakura Spirits', sps: 1500, color: '#f9a8d4', latin: 'Prunus animae',        lore: 'Its petals drift between this world and the next.' },
+  { emoji: '✨', name: 'World Tree',    plural: 'World Trees',    sps: 5000, color: '#fde68a', latin: 'Arbor mundi',          lore: 'Its roots cradle the whole sanctuary. The circle closes.' },
+];
+const MAX_TIER = FLORA.length - 1;
+
+/* Each tier you reach turns the sanctuary into a new biome */
+const BIOMES = [
+  null,
+  { name: 'Dewdrop Meadow',     a: '#12313a', b: '#0b1d26', ink: '#bbf7d0', mote: '#d1fae5' },
+  { name: 'Fernhollow Glade',   a: '#123826', b: '#09201a', ink: '#86efac', mote: '#bbf7d0' },
+  { name: 'Tulip Terraces',     a: '#3a1734', b: '#160c1e', ink: '#fbcfe8', mote: '#f9a8d4' },
+  { name: 'Sunflower Steppe',   a: '#3b2b0c', b: '#171108', ink: '#fde68a', mote: '#fde68a' },
+  { name: 'Hibiscus Lagoon',    a: '#0e3a45', b: '#2a0e22', ink: '#fecdd3', mote: '#fda4af' },
+  { name: 'Elderwood Grove',    a: '#21330f', b: '#0e1608', ink: '#d9f99d', mote: '#bef264' },
+  { name: 'Sakura Spirit Vale', a: '#311a42', b: '#140a1f', ink: '#fbcfe8', mote: '#fbcfe8' },
+  { name: 'World Tree Sanctum', a: '#3a300f', b: '#0b1a2b', ink: '#fef3c7', mote: '#fef08a' },
+];
+
+/* Greenhouse upgrades */
+const sowInterval = L => CFG.SOW_BASE * Math.pow(CFG.SOW_FACTOR, L - 1);
+const beeInterval = L => CFG.BEES_BASE * Math.pow(CFG.BEES_FACTOR, L - 1);
+const UPGRADES = [
+  { id: 'lens', icon: '🔆', name: 'Sun Lenses', max: 99, unlock: 1,
+    cost: L => 100 * Math.pow(3, L),
+    desc: L => 'Every plant makes +25% sunlight. Now ×' + (1 + CFG.LENS_STEP * L).toFixed(2) + ', next ×' + (1 + CFG.LENS_STEP * (L + 1)).toFixed(2) + '.' },
+  { id: 'sower', icon: '🍃', name: 'Wind Sower', max: 6, unlock: 2,
+    cost: L => 400 * Math.pow(3, L),
+    desc: L => L === 0
+      ? 'Plants a seed for you every ' + fmtSec(sowInterval(1)) + ', never spending more than half your sunlight.'
+      : 'Plants a seed every ' + fmtSec(sowInterval(L)) + (L < 6 ? ', next ' + fmtSec(sowInterval(L + 1)) : '') + '.' },
+  { id: 'soil', icon: '🪴', name: 'Rich Soil', max: 3, unlock: 3,
+    gate: L => (S.highest >= L + 3 ? null : 'Reach Tier ' + (L + 3) + ' first'),
+    cost: L => 3000 * Math.pow(12, L),
+    desc: L => {
+      const now = 'Seeds sprout as ' + FLORA[L + 1].plural + '.';
+      if (L >= 3) return now;
+      const off = Math.round((1 - Math.pow(CFG.SOIL_DISCOUNT, L + 1)) * 100);
+      return now + ' Next: ' + FLORA[L + 2].plural + ', ' + off + '% cheaper than ' + Math.pow(2, L + 1) + ' Sprouts.';
+    } },
+  { id: 'bees', icon: '🐝', name: 'Pollinator Bees', max: 6, unlock: 4,
+    cost: L => 2500 * Math.pow(3.5, L),
+    desc: L => L === 0
+      ? 'Bees merge a matching pair for you every ' + fmtSec(beeInterval(1)) + '.'
+      : 'Bees merge a pair every ' + fmtSec(beeInterval(L)) + (L < 6 ? ', next ' + fmtSec(beeInterval(L + 1)) : '') + '.' },
+];
+
+/* ---------- State and saving ---------- */
+let S = null;
+let resetting = false;
+
+function newBloom(s) {
+  s.sun = CFG.START_SUN;
+  s.grid = Array(16).fill(0);
+  s.grid[0] = 1; s.grid[1] = 1;
+  s.units = 0;                     // sprout-units planted this bloom (drives seed price)
+  s.up = { lens: 0, sower: 0, soil: 0, bees: 0 };
+  s.highest = 1;
+  s.bloomEarned = 0;
+  s.sowT = 0; s.beeT = 0;
+}
+function defaultState() {
+  const s = {
+    v: 2, gems: CFG.START_GEMS, spirit: 0, reblooms: 0, boost: 0, lifetime: 0,
+    discovered: [false, true, false, false, false, false, false, false, false],
+    ads: { cdUntil: 0, day: '', today: 0 },
+    settings: { sound: true, haptics: true, telemetry: !IS_APP },
+    stats: { merges: 0, ads: 0, iaps: 0, ltv: 0, play: 0 },
+    iapDelivered: [],                // purchase IDs already delivered: a purchase is never granted twice
+    introDone: false, firstMerge: false, reviewAsked: false, lastSeen: Date.now(),
+  };
+  newBloom(s);
+  return s;
+}
+function num(v, d) { return (typeof v === 'number' && isFinite(v) && v >= 0) ? v : d; }
+function sanitize(d) {                // never trust a save blindly
+  if (!d || typeof d !== 'object') return null;
+  const s = defaultState();
+  s.sun = num(d.sun, s.sun);
+  s.gems = Math.floor(num(d.gems, s.gems));
+  if (Array.isArray(d.grid) && d.grid.length === 16) s.grid = d.grid.map(v => (Number.isInteger(v) && v >= 0 && v <= MAX_TIER ? v : 0));
+  s.units = Math.floor(num(d.units, 0));
+  const up = d.up || {};
+  for (const u of UPGRADES) s.up[u.id] = clamp(Math.floor(num(up[u.id], 0)), 0, u.max);
+  s.highest = clamp(Math.floor(num(d.highest, 1)), 1, MAX_TIER);
+  s.highest = Math.max(s.highest, ...s.grid);
+  s.bloomEarned = num(d.bloomEarned, 0);
+  s.lifetime = num(d.lifetime, 0);
+  s.spirit = Math.floor(num(d.spirit, 0));
+  s.reblooms = Math.floor(num(d.reblooms, 0));
+  s.boost = clamp(num(d.boost, 0), 0, CFG.AD_BOOST_CAP);
+  s.sowT = num(d.sowT, 0); s.beeT = num(d.beeT, 0);
+  if (Array.isArray(d.discovered)) for (let i = 1; i <= MAX_TIER; i++) s.discovered[i] = !!d.discovered[i];
+  s.discovered[1] = true;
+  for (const t of s.grid) if (t) s.discovered[t] = true;
+  const ads = d.ads || {};
+  s.ads = { cdUntil: num(ads.cdUntil, 0), day: typeof ads.day === 'string' ? ads.day : '', today: Math.floor(num(ads.today, 0)) };
+  const st = d.settings || {};
+  for (const k of ['sound', 'haptics', 'telemetry']) if (typeof st[k] === 'boolean') s.settings[k] = st[k];
+  const sx = d.stats || {};
+  for (const k of ['merges', 'ads', 'iaps', 'ltv', 'play']) s.stats[k] = num(sx[k], 0);
+  if (IS_APP) s.settings.telemetry = false;
+  if (Array.isArray(d.iapDelivered)) s.iapDelivered = d.iapDelivered.filter(x => typeof x === 'string').slice(-50);
+  s.introDone = !!d.introDone;
+  s.firstMerge = !!d.firstMerge;
+  s.reviewAsked = !!d.reviewAsked;
+  s.lastSeen = num(d.lastSeen, Date.now());
+  return s;
+}
+const Store = {
+  readRaw() { try { return localStorage.getItem(CFG.SAVE_KEY); } catch (e) { return null; } },
+  read() { try { const raw = Store.readRaw(); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
+  write(s) {
+    const json = JSON.stringify(s);
+    try { localStorage.setItem(CFG.SAVE_KEY, json); } catch (e) { /* storage blocked: keep playing */ }
+    return json;
+  },
+  clear() {
+    try { localStorage.removeItem(CFG.SAVE_KEY); } catch (e) { /* ignore */ }
+    if (NATIVE) NATIVE.clearBackup();
+  },
+};
+let lastBackup = 0;
+function save(urgent) {
+  if (resetting || !S) return;
+  S.lastSeen = Date.now();
+  const json = Store.write(S);
+  // The app mirrors the save into native storage, which survives WebView data loss.
+  if (NATIVE && (urgent === true || Date.now() - lastBackup > 15000)) { lastBackup = Date.now(); NATIVE.backup(json); }
+}
+
+/* ---------- Economy ---------- */
+const prodMult = () => (1 + CFG.LENS_STEP * S.up.lens) * (1 + CFG.SPIRIT_STEP * S.spirit);
+function rawSPS() { let t = 0; for (const l of S.grid) if (l) t += FLORA[l].sps; return t; }
+const baseSPS = () => rawSPS() * prodMult();
+function calculateSPS() { return baseSPS() * (S.boost > 0 ? 2 : 1); }
+const seedTier = () => 1 + S.up.soil;
+const unitCost = n => CFG.SEED_BASE * Math.pow(1 + n, CFG.SEED_POW);
+function seedCost() {
+  const tier = seedTier(), k = 1 << (tier - 1);
+  let c = 0;
+  for (let i = 0; i < k; i++) c += unitCost(S.units + i);
+  return Math.ceil(c * Math.pow(CFG.SOIL_DISCOUNT, tier - 1));
+}
+const surgeAmount = () => Math.max(CFG.VIP_SURGE_MIN, baseSPS() * CFG.VIP_SURGE_SECONDS);
+const spiritGain = () => Math.floor(CFG.SPIRIT_COEF * Math.sqrt(S.bloomEarned / 1e6));
+function earn(a) { S.sun += a; S.bloomEarned += a; S.lifetime += a; }
+function emptyCells() { const e = []; for (let i = 0; i < 16; i++) if (!S.grid[i]) e.push(i); return e; }
+function findPair(skip) {          // lowest-tier matching pair, skipping locked plots
+  let best = null;
+  for (let i = 0; i < 16; i++) {
+    const l = S.grid[i];
+    if (!l || l >= MAX_TIER || (skip && skip.has(i)) || (best && l >= S.grid[best[0]])) continue;
+    for (let j = i + 1; j < 16; j++) if (S.grid[j] === l && !(skip && skip.has(j))) { best = [i, j]; break; }
+  }
+  return best;
+}
+
+/* ---------- DOM ---------- */
+const device = $('device'), gridEl = $('grid'), ghost = $('ghost');
+const spawnBtn = $('spawn-btn'), adBtn = $('ad-btn'), vipBtn = $('vip-btn');
+const boostBadge = $('boost-timer'), shopDot = $('shop-dot'), spiritChip = $('spirit-chip');
+const sowBar = $('sow-bar'), sowFill = $('sow-fill'), rbBtn = $('rb-btn');
+const cells = [];
+
+/* ---------- Audio: Web Audio synth (v1 playTone, extended) ---------- */
+const Sfx = (function () {
+  let ctx = null, master = null;
+  function ensure() {
+    if (!S || !S.settings.sound) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); }
+      catch (e) { ctx = null; return null; }
+    }
+    if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function playTone(freq, duration, type, vol, delay, glide) {
+    const c = ensure(); if (!c) return;
+    duration = duration || 0.12; vol = vol || 0.14;
+    const t = c.currentTime + (delay || 0);
+    const osc = c.createOscillator(), gain = c.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    if (glide) osc.frequency.exponentialRampToValueAtTime(glide, t + duration);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(gain); gain.connect(master);
+    osc.start(t); osc.stop(t + duration + 0.03);
+  }
+  const PENTA = [0, 2, 4, 7, 9];      // C major pentatonic: merges always sound in key
+  const note = s => 261.63 * Math.pow(2, Math.floor(s / 5) + PENTA[((s % 5) + 5) % 5] / 12);
+  return {
+    unlock: ensure,
+    tap() { playTone(note(7), 0.05, 'sine', 0.05); },
+    select() { playTone(note(6), 0.08, 'sine', 0.09); },
+    pick() { playTone(note(5), 0.08, 'triangle', 0.08, 0, note(7)); },
+    drop() { playTone(note(3), 0.07, 'sine', 0.07); },
+    plant() { playTone(note(4), 0.09, 'triangle', 0.1); playTone(note(6), 0.12, 'sine', 0.06, 0.05); },
+    merge(lvl, quiet) {
+      const v = quiet ? 0.05 : 0.13, b = 2 + lvl;
+      playTone(note(b), 0.16, 'triangle', v);
+      playTone(note(b + 2), 0.22, 'sine', v * 0.75, 0.06);
+      if (lvl >= 5 && !quiet) playTone(note(b + 4), 0.32, 'sine', v * 0.6, 0.12);
+    },
+    discover() { [0, 2, 4, 5, 7, 9, 10].forEach((s, i) => playTone(note(3 + s), 0.38, 'triangle', 0.1, i * 0.085)); },
+    coin() { playTone(note(12), 0.07, 'square', 0.035); playTone(note(14), 0.12, 'square', 0.035, 0.06); },
+    reward() { [0, 2, 4, 7].forEach((s, i) => playTone(note(6 + s), 0.25, 'sine', 0.1, i * 0.07)); },
+    error() { playTone(180, 0.16, 'square', 0.04, 0, 120); },
+    rebloom() { [0, 2, 4, 5, 7, 9, 10].forEach((s, i) => playTone(note(3 + s), 0.6, 'sine', 0.08, i * 0.12)); },
+  };
+})();
+const VIBES = { tick: 5, light: 10, medium: 20, heavy: 32, success: [12, 40, 12], celebrate: [20, 60, 20, 60, 40] };
+function buzz(kind) {
+  if (!S.settings.haptics) return;
+  if (NATIVE) { NATIVE.haptic(kind); return; }
+  if (!navigator.vibrate) return;
+  try { navigator.vibrate(VIBES[kind] || 10); } catch (e) { /* unsupported */ }
+}
+
+/* ---------- FX: ambient pollen + particle canvas ---------- */
+const FX = (function () {
+  const fxC = $('fx'), ambC = $('ambient');
+  const fx = fxC.getContext('2d'), amb = ambC.getContext('2d');
+  let W = 1, H = 1, moteColor = '#d1fae5', fxDirty = false;
+  const parts = [], motes = [], dust = [];
+  function resize() {
+    W = Math.max(1, device.clientWidth); H = Math.max(1, device.clientHeight);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    for (const c of [fxC, ambC]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    fx.setTransform(dpr, 0, 0, dpr, 0, 0); amb.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dust.length = 0;
+    const n = reduceMotion ? 10 : 30;
+    for (let i = 0; i < n; i++) dust.push({ x: Math.random() * W, y: Math.random() * H, r: 0.7 + Math.random() * 1.9, v: 5 + Math.random() * 13, ph: Math.random() * 6.28, tw: 0.4 + Math.random() * 1.4 });
+  }
+  function dot(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+  function burst(x, y, color, n, speed) {
+    n = reduceMotion ? Math.ceil(n / 3) : n; speed = speed || 1;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.2832, v = (70 + Math.random() * 170) * speed;
+      parts.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50 * speed, life: 0, max: 0.45 + Math.random() * 0.4, r: 1.5 + Math.random() * 2.5, color });
+    }
+  }
+  function ring(x, y, color, scale) { parts.push({ k: 'ring', x, y, life: 0, max: 0.5, color, s: scale || 1 }); }
+  function petals(n, color) {
+    const cols = ['#fbcfe8', '#f9a8d4', '#fdf2f8', color || '#fbcfe8'];
+    n = reduceMotion ? Math.ceil(n / 4) : n;
+    for (let i = 0; i < n; i++) parts.push({ k: 'petal', x: Math.random() * W, y: -10 - Math.random() * H * 0.4, vy: 45 + Math.random() * 60, ph: Math.random() * 6.28, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 4, life: 0, max: 3 + Math.random() * 2, r: 3 + Math.random() * 3.5, color: cols[i % cols.length] });
+  }
+  function sunburst() {
+    const n = reduceMotion ? 6 : 26;
+    for (let i = 0; i < n; i++) parts.push({ k: 'rise', x: W * (0.1 + Math.random() * 0.8), y: H * (0.55 + Math.random() * 0.35), vy: -(60 + Math.random() * 90), ph: Math.random() * 6.28, life: 0, max: 1 + Math.random() * 0.8, r: 1.5 + Math.random() * 2.5, color: i % 3 ? '#fbbf24' : '#fef3c7' });
+  }
+  function mote(x0, y0, x1, y1, color, onArrive) {
+    motes.push({ x0, y0, x1, y1, cx: (x0 + x1) / 2 + (Math.random() - 0.5) * 90, cy: Math.min(y0, y1) - 30 - Math.random() * 70, t: 0, dur: 0.7 + Math.random() * 0.35, color, onArrive });
+  }
+  function update(dt) {
+    const time = performance.now() / 1000;
+    amb.clearRect(0, 0, W, H);
+    amb.fillStyle = moteColor;
+    for (const d of dust) {
+      d.y -= d.v * dt; d.x += Math.sin(time * 0.7 + d.ph) * 9 * dt;
+      if (d.y < -6) { d.y = H + 6; d.x = Math.random() * W; }
+      const a = 0.12 + 0.38 * Math.pow(Math.sin(time * d.tw + d.ph), 2);
+      amb.globalAlpha = a * 0.3; dot(amb, d.x, d.y, d.r * 2.8);
+      amb.globalAlpha = a; dot(amb, d.x, d.y, d.r);
+    }
+    amb.globalAlpha = 1;
+    if (!parts.length && !motes.length) { if (fxDirty) { fx.clearRect(0, 0, W, H); fxDirty = false; } return; }
+    fx.clearRect(0, 0, W, H); fxDirty = true;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.life += dt;
+      if (p.life >= p.max) { parts.splice(i, 1); continue; }
+      const k = p.life / p.max;
+      if (p.k === 'spark') {
+        p.vx *= 1 - 2.4 * dt; p.vy = p.vy * (1 - 2.4 * dt) + 280 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        fx.globalCompositeOperation = 'lighter'; fx.fillStyle = p.color;
+        fx.globalAlpha = (1 - k) * 0.35; dot(fx, p.x, p.y, p.r * 2.4);
+        fx.globalAlpha = 1 - k; dot(fx, p.x, p.y, p.r * (1 - k * 0.5));
+      } else if (p.k === 'ring') {
+        fx.globalCompositeOperation = 'lighter'; fx.strokeStyle = p.color;
+        fx.globalAlpha = 1 - k; fx.lineWidth = 3.5 * (1 - k) + 0.5;
+        fx.beginPath(); fx.arc(p.x, p.y, (8 + 52 * Math.sqrt(k)) * p.s, 0, 6.2832); fx.stroke();
+      } else if (p.k === 'rise') {
+        p.y += p.vy * dt; p.x += Math.sin(time * 3 + p.ph) * 20 * dt;
+        fx.globalCompositeOperation = 'lighter'; fx.fillStyle = p.color;
+        fx.globalAlpha = Math.sin(k * Math.PI) * 0.9; dot(fx, p.x, p.y, p.r);
+      } else {   // petal
+        p.y += p.vy * dt; p.x += Math.sin(time * 1.8 + p.ph) * 34 * dt; p.rot += p.vr * dt;
+        fx.globalCompositeOperation = 'source-over'; fx.fillStyle = p.color;
+        fx.globalAlpha = k > 0.8 ? (1 - k) * 5 : 0.9;
+        fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.scale(1, 0.55);
+        fx.beginPath(); fx.arc(0, 0, p.r, 0, 6.2832); fx.fill(); fx.restore();
+      }
+    }
+    fx.globalCompositeOperation = 'lighter';
+    for (let i = motes.length - 1; i >= 0; i--) {
+      const m = motes[i];
+      m.t += dt / m.dur;
+      if (m.t >= 1) { motes.splice(i, 1); if (m.onArrive) m.onArrive(); continue; }
+      fx.fillStyle = m.color;
+      for (let j = 0; j < 3; j++) {
+        const t = Math.max(0, m.t - j * 0.045), u = 1 - t;
+        const x = u * u * m.x0 + 2 * u * t * m.cx + t * t * m.x1, y = u * u * m.y0 + 2 * u * t * m.cy + t * t * m.y1;
+        fx.globalAlpha = (0.9 - j * 0.28) * Math.min(1, m.t * 6);
+        dot(fx, x, y, 2.6 - j * 0.6);
+      }
+    }
+    fx.globalAlpha = 1; fx.globalCompositeOperation = 'source-over';
+  }
+  return { resize, burst, ring, petals, sunburst, mote, update, setMote: c => { moteColor = c; } };
+})();
+
+/* ---------- UI helpers ---------- */
+const textCache = {};
+function setText(id, v) {
+  if (textCache[id] === v) return;
+  textCache[id] = v;
+  const el = $(id); if (el) el.textContent = v;
+}
+function toggleClass(el, c, on) { if (el.classList.contains(c) !== on) el.classList.toggle(c, on); }
+function centerOf(el) {
+  const r = el.getBoundingClientRect(), d = device.getBoundingClientRect();
+  return { x: r.left - d.left - device.clientLeft + r.width / 2, y: r.top - d.top - device.clientTop + r.height / 2 };
+}
+const cellCenter = i => centerOf(cells[i].el);
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+let sayTimer = 0;
+function say(msg, ms) {                       // banner message, then back to the goal hint
+  setText('biome-desc', msg);
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => { sayTimer = 0; refreshGoal(); }, ms || 3500);
+}
+function goalText() {
+  if (!S.firstMerge) return 'Drag one Sprout onto the other to merge!';
+  if (S.highest >= MAX_TIER) {
+    const g = spiritGain();
+    return g > 0 ? 'The World Tree stands! Rebloom for ✦' + g + ' in the Greenhouse.' : 'The World Tree stands! Keep growing to earn Spirit Seeds.';
+  }
+  const t = S.highest, n = FLORA[t + 1];
+  return 'Next: merge two ' + FLORA[t].plural + ' ' + FLORA[t].emoji + ' → ' + (S.discovered[t + 1] ? n.emoji + ' ' + n.name : 'a new species');
+}
+function refreshGoal() { if (!sayTimer) setText('biome-desc', goalText()); }
+function floater(x, y, text, kind) {
+  const el = document.createElement('div');
+  el.className = 'floater ' + (kind || '');
+  el.textContent = text;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  device.appendChild(el);
+  const rise = kind === 'big' ? 90 : 58;
+  if (el.animate && !reduceMotion) {
+    const a = el.animate([
+      { transform: 'translate(-50%, -50%) translateY(10px) scale(0.7)', opacity: 0 },
+      { transform: 'translate(-50%, -50%) translateY(-6px) scale(1.08)', opacity: 1, offset: 0.18 },
+      { transform: 'translate(-50%, -50%) translateY(-' + rise + 'px) scale(1)', opacity: 0 },
+    ], { duration: kind === 'big' ? 1500 : 1100, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    a.onfinish = () => el.remove();
+  } else {
+    el.style.transform = 'translate(-50%, -50%)';
+    setTimeout(() => el.remove(), 900);
+  }
+}
+function bump(el) {
+  if (reduceMotion || !el.animate) return;
+  el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+}
+function nudge(el) {
+  if (reduceMotion || !el.animate) return;
+  el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+}
+function shake(power) {
+  if (reduceMotion || !device.animate) return;
+  const a = 3 * power;
+  device.animate([
+    { transform: 'translate(0, 0)' }, { transform: 'translate(' + -a + 'px, ' + a / 2 + 'px)' },
+    { transform: 'translate(' + a + 'px, ' + -a / 2 + 'px)' }, { transform: 'translate(' + -a / 2 + 'px, 0)' }, { transform: 'translate(0, 0)' },
+  ], { duration: 320, easing: 'ease-out' });
+}
+
+/* ---------- Grid ---------- */
+function buildGrid() {
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 16; i++) {
+    const el = document.createElement('div');
+    el.className = 'cell';
+    el.dataset.idx = i;
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.innerHTML = '<div class="aura"></div><div class="cell-emoji"><span class="bob"></span></div><div class="cell-lvl"></div>';
+    el.style.setProperty('--d', (-((i * 0.53) % 3.4)).toFixed(2) + 's');
+    frag.appendChild(el);
+    cells.push({ el, bob: el.querySelector('.bob'), lvl: el.querySelector('.cell-lvl'), shown: -1 });
+  }
+  gridEl.appendChild(frag);
+  gridEl.addEventListener('animationend', e => {
+    const c = e.target.closest ? e.target.closest('.cell') : null;
+    if (!c) return;
+    const map = { pop: 'pop', sprout: 'spawn', land: 'land', wiggle: 'hint' };
+    if (map[e.animationName]) c.classList.remove(map[e.animationName]);
+  });
+}
+function renderCell(i, force) {
+  const lvl = S.grid[i], c = cells[i];
+  if (!force && c.shown === lvl) return;
+  c.shown = lvl;
+  c.el.dataset.tier = lvl;
+  if (lvl > 0) {
+    const f = FLORA[lvl];
+    c.el.classList.add('filled');
+    c.bob.textContent = f.emoji;
+    c.lvl.textContent = 'Lv.' + lvl;
+    c.el.style.setProperty('--tc', f.color);
+    c.el.style.setProperty('--glow', hexA(f.color, 0.3));
+    c.el.style.setProperty('--edge', hexA(f.color, 0.38));
+    c.el.setAttribute('aria-label', f.name + ', level ' + lvl);
+  } else {
+    c.el.classList.remove('filled', 'pop', 'spawn', 'land', 'hint');
+    c.bob.textContent = '';
+    c.lvl.textContent = '';
+    c.el.style.removeProperty('--glow');
+    c.el.style.removeProperty('--edge');
+    c.el.setAttribute('aria-label', 'Empty plot');
+  }
+}
+function renderGrid(force) { for (let i = 0; i < 16; i++) renderCell(i, force); renderMarks(); }
+function animateCell(i, cls) {
+  if (reduceMotion) return;
+  const el = cells[i].el;
+  el.classList.remove('pop', 'spawn', 'land', 'hint');
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+let sel = null;     // tap-to-select plot
+let drag = null;    // { idx, level, id, x0, y0, active, over }
+function lockedSet() {
+  const s = new Set();
+  if (sel !== null) s.add(sel);
+  if (drag) s.add(drag.idx);
+  return s;
+}
+function renderMarks() {
+  if (sel !== null && !S.grid[sel]) sel = null;     // v1 bug: an emptied selection could merge two empty plots
+  const dragging = !!(drag && drag.active);
+  const src = dragging ? drag.idx : sel;
+  const lvl = src !== null ? S.grid[src] : 0;
+  for (let i = 0; i < 16; i++) {
+    const cl = cells[i].el.classList;
+    cl.toggle('selected', !dragging && i === sel);
+    cl.toggle('target', lvl > 0 && lvl < MAX_TIER && i !== src && S.grid[i] === lvl);
+    cl.toggle('drag-src', dragging && i === drag.idx);
+    cl.toggle('drag-over', dragging && i === drag.over && i !== drag.idx);
+  }
+}
+
+/* ---------- Input: drag to merge, tap-tap still works ---------- */
+function idxFromPoint(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const c = el && el.closest ? el.closest('.cell') : null;
+  return c && gridEl.contains(c) ? +c.dataset.idx : null;
+}
+function showGhost(lvl) {
+  ghost.textContent = FLORA[lvl].emoji;
+  ghost.style.fontSize = Math.round(cells[0].el.getBoundingClientRect().width * 0.62) + 'px';
+  ghost.hidden = false;
+}
+function moveGhost(x, y) {
+  const d = device.getBoundingClientRect();
+  ghost.style.transform = 'translate(' + (x - d.left - device.clientLeft) + 'px, ' + (y - d.top - device.clientTop) + 'px) translate(-50%, -62%) rotate(-6deg) scale(1.08)';
+}
+function cancelDrag() {
+  if (drag && drag.active) ghost.hidden = true;
+  drag = null;
+  renderMarks();
+}
+gridEl.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (drag) return;
+  const c = e.target.closest ? e.target.closest('.cell') : null;
+  if (!c) return;
+  Sfx.unlock(); markActive();
+  const idx = +c.dataset.idx;
+  drag = { idx, level: S.grid[idx], id: e.pointerId, x0: e.clientX, y0: e.clientY, active: false, over: null };
+  try { gridEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+});
+gridEl.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.active) {
+    if (!drag.level || Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 9) return;
+    if (S.grid[drag.idx] !== drag.level) { cancelDrag(); return; }
+    drag.active = true; sel = null;
+    showGhost(drag.level); Sfx.pick(); buzz('tick');
+  }
+  moveGhost(e.clientX, e.clientY);
+  const over = idxFromPoint(e.clientX, e.clientY);
+  if (over !== drag.over) { drag.over = over; renderMarks(); }
+});
+gridEl.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  drag = null;
+  if (d.active) {
+    ghost.hidden = true;
+    const to = idxFromPoint(e.clientX, e.clientY);
+    if (to !== null && to !== d.idx && S.grid[d.idx] === d.level) resolveMove(d.idx, to);
+    else renderMarks();
+  } else {
+    handleCellClick(d.idx);
+  }
+});
+gridEl.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) cancelDrag(); });
+gridEl.addEventListener('lostpointercapture', e => { if (drag && drag.active && e.pointerId === drag.id) cancelDrag(); });
+gridEl.addEventListener('contextmenu', e => e.preventDefault());
+gridEl.addEventListener('keydown', e => {
+  const c = e.target.closest ? e.target.closest('.cell') : null;
+  if (!c) return;
+  const i = +c.dataset.idx;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); Sfx.unlock(); markActive(); handleCellClick(i); return; }
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[e.key];
+  if (step === undefined) return;
+  e.preventDefault();
+  const j = i + step;
+  if (j < 0 || j > 15 || (step === -1 && i % 4 === 0) || (step === 1 && i % 4 === 3)) return;
+  cells[j].el.focus();
+});
+
+function handleCellClick(idx) {
+  if (sel !== null && !S.grid[sel]) sel = null;
+  if (sel === null) {
+    if (S.grid[idx] > 0) { sel = idx; Sfx.select(); }
+  } else if (sel === idx) {
+    sel = null;
+  } else {
+    const from = sel;
+    sel = null;
+    resolveMove(from, idx);
+    return;
+  }
+  renderMarks();
+}
+function resolveMove(from, to) {
+  const a = S.grid[from], b = S.grid[to];
+  if (!a || from === to) { renderMarks(); return; }
+  if (a === b && a < MAX_TIER) {
+    mergeCells(from, to, 'player');
+  } else if (a === b) {
+    say('World Trees are already fully grown ✨'); Sfx.drop();
+  } else {
+    S.grid[to] = a; S.grid[from] = b;            // move into an empty plot, or swap
+    renderCell(from); renderCell(to);
+    animateCell(to, 'land'); if (b) animateCell(from, 'land');
+    Sfx.drop();
+  }
+  renderMarks();
+}
+
+/* ---------- Core actions ---------- */
+function mergeCells(from, to, source) {
+  const before = baseSPS();
+  const lvl = S.grid[to] + 1;
+  S.grid[to] = lvl;
+  S.grid[from] = 0;
+  S.stats.merges++;
+  if (source === 'player') S.firstMerge = true;
+  renderCell(from); renderCell(to);
+  animateCell(to, 'pop');
+  const p = cellCenter(to), color = FLORA[lvl].color;
+  FX.burst(p.x, p.y, color, source === 'bee' ? 8 : 12 + lvl * 3);
+  FX.ring(p.x, p.y, color, 0.45 + lvl * 0.06);
+  floater(p.x, p.y - 6, '+' + fmt(baseSPS() - before) + '/s', 'sun');
+  Sfx.merge(lvl, source === 'bee');
+  if (source !== 'bee') buzz(lvl >= 5 ? 'medium' : 'light');
+  if (lvl >= 6 && source !== 'bee') shake(lvl >= 7 ? 2 : 1);
+  registerTier(lvl);
+  renderMarks();
+  updateTelemetry();
+}
+function registerTier(lvl) {
+  const newBiome = lvl > S.highest;
+  if (newBiome) S.highest = lvl;
+  if (!S.discovered[lvl]) {
+    S.discovered[lvl] = true;
+    S.gems += CFG.DISCOVERY_GEMS;          // v1 skipped this when the VIP auto-merge made the new tier
+    queueDiscovery(lvl);
+  } else if (newBiome) {
+    say('Tier ' + lvl + ' reached: ' + BIOMES[lvl].name + '!', 4000);
+    Sfx.reward();
+  }
+  if (newBiome) applyBiome();
+  refreshGoal();
+}
+function applyBiome() {
+  const b = BIOMES[S.highest];
+  device.style.setProperty('--biome-a', b.a);
+  device.style.setProperty('--biome-b', b.b);
+  device.style.setProperty('--biome-ink', b.ink);
+  setText('biome-name', 'Tier ' + S.highest + ': ' + b.name);
+  FX.setMote(b.mote);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', b.b);
+}
+
+function spawnFlora() {                     // "Plant Seed" (v1 name kept)
+  Sfx.unlock(); markActive();
+  const empty = emptyCells();
+  if (!empty.length) { say('Sanctuary full! Merge matching plants first.'); Sfx.error(); nudge(spawnBtn); return; }
+  const cost = seedCost();
+  if (S.sun < cost) { toast('Need ' + fmt(cost - S.sun) + ' more ☀️'); Sfx.error(); nudge(spawnBtn); return; }
+  plantSeed(empty, cost, false);
+}
+function plantSeed(empty, cost, auto) {
+  S.sun -= cost;
+  const tier = seedTier();
+  S.units += 1 << (tier - 1);
+  const idx = empty[(Math.random() * empty.length) | 0];
+  S.grid[idx] = tier;
+  renderCell(idx);
+  animateCell(idx, 'spawn');
+  const p = cellCenter(idx);
+  FX.burst(p.x, p.y + 8, '#bbf7d0', auto ? 5 : 8, 0.55);
+  if (auto) floater(p.x, p.y - 4, '🍃', 'leaf');
+  Sfx.plant();
+  if (!auto) buzz('tick');
+  registerTier(tier);
+  renderMarks();
+  updateHUD();
+}
+
+/* Monetization adapter. In the Android app, native.js (window.FloraNative) runs real
+   AdMob rewarded ads and Google Play purchases; on the web both are simulated. */
+const VIP_SKU = (BUILD && BUILD.vipProductId) || 'vip_automerge';
+let externalFlow = false, externalGrace = 0;   // an ad or the Play purchase sheet is covering the game
+function endExternal() { externalFlow = false; externalGrace = Date.now() + 3000; }
+const Monetization = {
+  adsReady() { return NATIVE ? NATIVE.adsReady() : true; },
+  // Resolves true ONLY when the player earned the reward.
+  showRewarded(placement) {
+    if (NATIVE) {
+      externalFlow = true;
+      return NATIVE.showRewarded(placement).then(r => {
+        endExternal();
+        if (r && r.ok) { recordAdView(placement); return true; }
+        if (r && r.reason === 'not_ready') toast(NATIVE.adsStatusText());
+        return false;
+      }, () => { endExternal(); return false; });
+    }
+    return new Promise(resolve => {
+      let left = CFG.AD_STUB_SECONDS;
+      $('ad-count').textContent = left;
+      const prog = $('ad-prog');
+      prog.style.animation = 'none';
+      void prog.getBoundingClientRect();
+      prog.style.animation = 'adRing ' + CFG.AD_STUB_SECONDS + 's linear forwards';
+      openModal('modal-ad');
+      const iv = setInterval(() => {
+        left--;
+        if (left > 0) { $('ad-count').textContent = left; return; }
+        clearInterval(iv);
+        closeModal('modal-ad');
+        recordAdView(placement);
+        resolve(true);
+      }, 1000);
+    });
+  },
+  purchasesOn() { return NATIVE ? NATIVE.purchasesEnabled() : true; },
+  price() { return NATIVE ? NATIVE.price(VIP_SKU) : '$' + CFG.VIP_PRICE.toFixed(2); },
+  // Asks first, then buys. On the web the store is simulated. In the app the reward is
+  // delivered by deliverPurchase() when Google Play approves the purchase, never from here.
+  purchase(info) {
+    const price = Monetization.price();
+    return confirmDialog({
+      kicker: NATIVE ? 'Google Play' : 'Store · simulated purchase', emoji: info.emoji, title: info.title,
+      body: info.body + (NATIVE ? '' : '\n\nThis build simulates the store. No real payment is made.'),
+      ok: price ? 'Buy · ' + price : 'Buy', okClass: 'btn-iap', cancel: 'Not now',
+    }).then(ok => {
+      if (!ok) return { ok: false, cancelled: true };
+      if (!NATIVE) {
+        S.stats.iaps++; S.stats.ltv += CFG.VIP_PRICE; updateTelemetry(); save();
+        return { ok: true, deliver: true };
+      }
+      externalFlow = true;
+      return NATIVE.buy(VIP_SKU).then(r => { endExternal(); return r || { ok: false }; },
+        () => { endExternal(); return { ok: false }; });
+    });
+  },
+};
+// Google Play approved a purchase (just now, or one left unfinished in an earlier session).
+function deliverPurchase(productId, purchaseId) {
+  if (productId !== VIP_SKU) return false;
+  if (purchaseId && S.iapDelivered.includes(purchaseId)) return true;      // already delivered
+  if (purchaseId) { S.iapDelivered.push(purchaseId); if (S.iapDelivered.length > 50) S.iapDelivered.shift(); }
+  S.stats.iaps++;
+  save(true);                                  // record it before Google Play marks it finished
+  queueVip();
+  return true;
+}
+function recordAdView() {
+  refreshAdDay();
+  S.ads.today++;
+  S.stats.ads++;
+  S.stats.ltv += CFG.AD_REVENUE;
+  updateTelemetry();
+}
+function adDayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function refreshAdDay() { const k = adDayKey(); if (S.ads.day !== k) { S.ads.day = k; S.ads.today = 0; } }
+function adState() {
+  refreshAdDay();
+  if (S.ads.today >= CFG.AD_DAILY_LIMIT) return 'limit';
+  if (Date.now() < S.ads.cdUntil) return 'cooldown';
+  if (S.boost >= CFG.AD_BOOST_CAP - 1) return 'full';
+  if (!Monetization.adsReady()) return 'loading';
+  return 'ready';
+}
+let adBusy = false;
+async function triggerRewardedAd() {        // "2x Sun Boost" (v1 name kept)
+  Sfx.unlock(); markActive();
+  if (adBusy) return;
+  const st = adState();
+  if (st === 'limit') { say('Daily boost limit reached. Boosts refill tomorrow.'); Sfx.error(); return; }
+  if (st === 'cooldown') { toast('Next boost in ' + clock((S.ads.cdUntil - Date.now()) / 1000)); Sfx.error(); return; }
+  if (st === 'full') { toast('Boost is full (' + clock(CFG.AD_BOOST_CAP) + ' max)'); Sfx.error(); return; }
+  if (st === 'loading') { toast(NATIVE ? NATIVE.adsStatusText() : 'Loading…'); if (NATIVE) NATIVE.preloadAds(); return; }
+  adBusy = true;
+  const ok = await Monetization.showRewarded('sun_boost');
+  adBusy = false;
+  if (!ok) return;
+  S.boost = Math.min(CFG.AD_BOOST_CAP, S.boost + CFG.AD_BOOST_SECONDS);
+  S.gems += CFG.AD_GEMS;
+  S.ads.cdUntil = Date.now() + CFG.AD_COOLDOWN * 1000;
+  say((FREE_BOOST ? 'Sun Boost Active' : 'Rewarded Ad Boost Active') + ': 2x Sunlight! +' + CFG.AD_GEMS + ' Eco-Gems');
+  Sfx.reward(); buzz('success');
+  const g = centerOf($('gems'));
+  floater(g.x, g.y + 18, '+' + CFG.AD_GEMS + ' 💎', 'gem');
+  FX.sunburst();
+  updateHUD(); save();
+}
+
+let vipRunning = false, vipQueue = 0, buying = false;
+async function triggerWebShopBundle() {     // "VIP Auto-Merge" (v1 name kept)
+  Sfx.unlock(); markActive();
+  if (vipRunning || buying) return;
+  if (S.gems >= CFG.VIP_GEMS) { S.gems -= CFG.VIP_GEMS; runVip(); return; }
+  if (!Monetization.purchasesOn()) {
+    toast('Need ' + (CFG.VIP_GEMS - S.gems) + ' more 💎 · each Sun Boost gives +' + CFG.AD_GEMS);
+    Sfx.error(); nudge(vipBtn); return;
+  }
+  if (NATIVE && !NATIVE.canBuy(VIP_SKU)) { toast(NATIVE.storeStatusText()); Sfx.error(); return; }
+  buying = true;
+  const r = await Monetization.purchase({
+    title: 'VIP Action', emoji: '💎',
+    body: 'You have ' + S.gems + ' of ' + CFG.VIP_GEMS + ' Eco-Gems. Buy this VIP Action instead?\nIt merges every matching pair and adds +' + fmt(surgeAmount()) + ' sunlight.',
+  });
+  buying = false;
+  if (r.deliver) queueVip();
+  else if (r.pending) say('Purchase pending. Your VIP Action arrives as soon as Google Play confirms it.', 5000);
+  else if (!r.ok && !r.cancelled && r.message) toast(r.message);
+}
+function queueVip() {
+  if (vipRunning) { vipQueue++; return; }
+  runVip();
+}
+function runVip() {
+  vipRunning = true;
+  let merged = 0;
+  const step = () => {
+    const p = findPair(lockedSet());
+    if (p) { mergeCells(p[0], p[1], 'vip'); merged++; setTimeout(step, reduceMotion ? 30 : 150); return; }
+    const surge = surgeAmount();
+    earn(surge);
+    const c = centerOf(gridEl);
+    floater(c.x, c.y, '+' + fmt(surge) + ' ☀️', 'big');
+    FX.sunburst(); Sfx.coin();
+    say('VIP Bundle Activated! +' + fmt(surge) + ' Sunlight' + (merged ? ' & ' + merged + ' auto-merge' + (merged > 1 ? 's' : '') : '') + '!');
+    vipRunning = false;
+    updateHUD(); save();
+    if (vipQueue > 0) { vipQueue--; setTimeout(runVip, 400); }
+  };
+  step();
+}
+
+/* ---------- Greenhouse ---------- */
+function upgradeState(u) {
+  const L = S.up[u.id];
+  if (S.highest < u.unlock) return { L, locked: 'Unlocks at Tier ' + u.unlock + ': ' + FLORA[u.unlock].name + '.' };
+  if (L >= u.max) return { L, maxed: true };
+  const gate = u.gate ? u.gate(L) : null;
+  if (gate) return { L, gated: gate };
+  const cost = u.cost(L);
+  return { L, cost, affordable: S.sun >= cost };
+}
+const anyUpgradeAffordable = () => UPGRADES.some(u => upgradeState(u).affordable);
+function buildShop() {
+  $('up-list').innerHTML = UPGRADES.map(u =>
+    '<div class="up-row" id="up-' + u.id + '">' +
+      '<div class="up-icon" aria-hidden="true">' + u.icon + '</div>' +
+      '<div><div class="up-name">' + u.name + ' <span class="up-lvl" id="up-' + u.id + '-lvl"></span></div><div class="up-desc" id="up-' + u.id + '-desc"></div></div>' +
+      '<button class="up-buy" id="up-' + u.id + '-buy" type="button" data-up="' + u.id + '"></button>' +
+    '</div>').join('');
+  $('up-list').addEventListener('click', e => {
+    const b = e.target.closest ? e.target.closest('[data-up]') : null;
+    if (b) buyUpgrade(b.dataset.up);
+  });
+}
+function renderShop() {
+  for (const u of UPGRADES) {
+    const st = upgradeState(u);
+    setText('up-' + u.id + '-lvl', st.L ? 'Lv.' + st.L : '');
+    setText('up-' + u.id + '-desc', st.locked ? st.locked : st.gated ? u.desc(st.L) + ' ' + st.gated + '.' : u.desc(st.L));
+    setText('up-' + u.id + '-buy', st.locked || st.gated ? '🔒' : st.maxed ? 'MAX' : '☀️ ' + fmt(st.cost));
+    const btn = $('up-' + u.id + '-buy'), off = !st.affordable;
+    if (btn.disabled !== off) btn.disabled = off;
+    toggleClass($('up-' + u.id), 'locked', !!st.locked);
+  }
+  const ready = S.highest >= MAX_TIER, gain = spiritGain(), pct = n => Math.round(n * CFG.SPIRIT_STEP * 100);
+  $('rb-progress').style.width = (S.highest / MAX_TIER * 100).toFixed(1) + '%';
+  setText('rb-desc', ready
+    ? 'Return this bloom\'s plants, sunlight and upgrades to the soil. You keep Eco-Gems, the Herbarium and any boost, and gain ✦' + gain + ' Spirit Seeds.'
+    : 'Grow a World Tree to unlock Rebloom. You\'re at Tier ' + S.highest + ' of ' + MAX_TIER + '.');
+  setText('rb-bonus', 'Spirit Seeds: ✦' + S.spirit + ' · +' + pct(S.spirit) + '% sunlight' + (ready && gain > 0 ? ' → ✦' + (S.spirit + gain) + ' · +' + pct(S.spirit + gain) + '%' : ''));
+  setText('rb-btn', ready ? (gain > 0 ? 'Rebloom for ✦' + gain : 'Grow more for ✦1') : '🔒 Needs a World Tree');
+  const rbOff = !(ready && gain > 0) || vipRunning;
+  if (rbBtn.disabled !== rbOff) rbBtn.disabled = rbOff;
+}
+function buyUpgrade(id) {
+  const u = UPGRADES.find(x => x.id === id);
+  if (!u) return;
+  const st = upgradeState(u);
+  if (st.cost === undefined) { Sfx.error(); return; }
+  if (!st.affordable) { toast('Need ' + fmt(st.cost - S.sun) + ' more ☀️'); Sfx.error(); return; }
+  S.sun -= st.cost;
+  S.up[id]++;
+  if (id === 'sower' && S.up.sower === 1) S.sowT = 0;
+  if (id === 'bees' && S.up.bees === 1) S.beeT = 0;
+  Sfx.coin(); buzz('light');
+  const p = centerOf($('up-' + id + '-buy'));
+  FX.burst(p.x, p.y, '#fbbf24', 14, 0.7);
+  toast(u.name + ' → Lv.' + S.up[id]);
+  renderShop(); updateHUD(); save();
+}
+async function rebloom() {
+  const gain = spiritGain();
+  if (S.highest < MAX_TIER || gain < 1 || vipRunning) return;
+  const total = S.spirit + gain;
+  const ok = await confirmDialog({
+    kicker: 'Rebloom', emoji: '🌸', title: 'Rebloom for ✦' + gain + '?',
+    body: 'Your plants, sunlight and Greenhouse upgrades return to the soil.\nYou keep Eco-Gems, the Herbarium and any active boost.\nSpirit Seeds ✦' + S.spirit + ' → ✦' + total + ': +' + Math.round(total * CFG.SPIRIT_STEP * 100) + '% sunlight forever.',
+    ok: 'Rebloom', okClass: 'btn-spirit', cancel: 'Not yet',
+  });
+  if (!ok || S.highest < MAX_TIER) return;
+  S.spirit += gain;
+  S.reblooms++;
+  newBloom(S);
+  sel = null; cancelDrag();
+  closeSheets();
+  renderGrid(true);
+  animateCell(0, 'spawn'); animateCell(1, 'spawn');
+  applyBiome();
+  FX.petals(70); Sfx.rebloom(); buzz('celebrate');
+  say('Reborn with ✦' + S.spirit + ' Spirit Seeds: +' + Math.round(S.spirit * CFG.SPIRIT_STEP * 100) + '% sunlight forever!', 6000);
+  updateHUD(); save();
+}
+
+/* ---------- Sheets and modals ---------- */
+let openSheet = null;
+function openSheetById(id) {
+  if (openSheet === id) return;
+  closeSheets();
+  if (id === 'shop') renderShop(); else if (id === 'codex') renderCodex(); else renderSettings();
+  $('sheet-' + id).classList.add('open');
+  $('backdrop').classList.add('show');
+  openSheet = id;
+  sel = null; cancelDrag();
+  Sfx.tap(); markActive();
+}
+function closeSheets() {
+  if (!openSheet) return;
+  $('sheet-' + openSheet).classList.remove('open');
+  $('backdrop').classList.remove('show');
+  openSheet = null;
+}
+const modalStack = [];
+function openModal(id) {
+  const m = $(id);
+  m.classList.add('show');
+  if (!modalStack.includes(id)) modalStack.push(id);
+  const f = m.querySelector('button:not([hidden])');
+  if (f) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 60);
+}
+function closeModal(id) {
+  $(id).classList.remove('show');
+  const i = modalStack.indexOf(id);
+  if (i >= 0) modalStack.splice(i, 1);
+}
+let confirmResolve = null;
+function confirmDialog(o) {
+  if (confirmResolve) { confirmResolve(false); confirmResolve = null; }
+  return new Promise(resolve => {
+    confirmResolve = resolve;
+    $('cf-kicker').textContent = o.kicker || '';
+    $('cf-emoji').textContent = o.emoji || '';
+    $('cf-title').textContent = o.title || '';
+    $('cf-body').textContent = o.body || '';
+    const ok = $('cf-ok'), cancel = $('cf-cancel');
+    ok.textContent = o.ok || 'OK';
+    cancel.textContent = o.cancel || 'Cancel';
+    ok.className = 'btn ' + (o.okClass || 'btn-spawn');
+    const done = v => {
+      if (confirmResolve !== resolve) return;
+      confirmResolve = null;
+      closeModal('modal-confirm');
+      Sfx.tap();
+      resolve(v);
+    };
+    ok.onclick = () => done(true);
+    cancel.onclick = () => done(false);
+    openModal('modal-confirm');
+  });
+}
+
+const discQueue = [];
+let discShowing = false, discLevel = 0;
+function queueDiscovery(lvl) { discQueue.push(lvl); if (!discShowing) nextDiscovery(); }
+function nextDiscovery() {
+  const lvl = discQueue.shift();
+  if (!lvl) { discShowing = false; return; }
+  discShowing = true;
+  discLevel = lvl;
+  const f = FLORA[lvl], m = $('modal-discovery');
+  $('disc-emoji').textContent = f.emoji;
+  $('disc-no').textContent = 'Herbarium No. ' + String(lvl).padStart(3, '0');
+  $('disc-name').textContent = f.name;
+  $('disc-latin').textContent = f.latin;
+  $('disc-lore').textContent = f.lore;
+  $('disc-sps').textContent = fmt(f.sps);
+  $('disc-gems').textContent = '+' + CFG.DISCOVERY_GEMS + ' 💎';
+  $('disc-biome').textContent = 'Your sanctuary grows into ' + BIOMES[lvl].name + '.';
+  m.style.setProperty('--ray', hexA(f.color, 0.3));
+  m.style.setProperty('--ray-core', hexA(f.color, 0.55));
+  const em = $('disc-emoji');
+  em.style.animation = 'none'; void em.offsetWidth; em.style.animation = '';
+  openModal('modal-discovery');
+  Sfx.discover(); buzz('success');
+  FX.petals(28, f.color);
+}
+$('disc-ok').addEventListener('click', () => {
+  closeModal('modal-discovery');
+  const g = centerOf($('gems'));
+  floater(g.x, g.y + 18, '+' + CFG.DISCOVERY_GEMS + ' 💎', 'gem');
+  Sfx.coin();
+  if (discLevel >= 6 && !discQueue.length) maybeAskReview();
+  setTimeout(nextDiscovery, 280);
+});
+// Ask for a Play rating once, at a happy moment (first Ancient Oak or later).
+function maybeAskReview() {
+  if (!NATIVE || S.reviewAsked) return;
+  S.reviewAsked = true;
+  save();
+  setTimeout(() => NATIVE.requestReview(), 1500);
+}
+
+function renderCodex() {
+  const n = S.discovered.filter(Boolean).length;
+  setText('codex-count', n + ' of ' + MAX_TIER + ' species pressed');
+  $('herb-grid').innerHTML = FLORA.slice(1).map((f, i) => {
+    const t = i + 1, no = 'No. ' + String(t).padStart(3, '0');
+    if (!S.discovered[t]) {
+      return '<article class="specimen unknown"><div class="spec-no">' + no + '</div><div class="spec-emoji" aria-hidden="true">' + f.emoji + '</div>' +
+        '<div class="spec-latin">Not yet discovered</div><div class="spec-hint">Merge two ' + FLORA[t - 1].plural + '</div></article>';
+    }
+    return '<article class="specimen" style="--tc:' + f.color + '"><div class="spec-no">' + no + '</div><div class="spec-emoji" aria-hidden="true">' + f.emoji + '</div>' +
+      '<div class="spec-latin">' + f.latin + '</div><div class="spec-name">' + f.name + '</div>' +
+      '<dl class="spec-meta"><div><dt>Yield</dt><dd>' + fmt(f.sps) + ' ☀️/s</dd></div><div><dt>Habitat</dt><dd>' + BIOMES[t].name + '</dd></div></dl>' +
+      '<p class="spec-lore">' + f.lore + '</p></article>';
+  }).join('');
+}
+function renderSettings() {
+  $('row-telemetry').hidden = IS_APP;
+  $('privacy-options').hidden = !(NATIVE && NATIVE.privacyOptionsRequired());
+  const purl = BUILD && BUILD.privacyPolicyUrl;
+  $('privacy-link').hidden = !purl;
+  if (purl) $('privacy-link').href = purl;
+  $('settings-fine').textContent = IS_APP
+    ? 'Progress saves on this device.' + (Monetization.purchasesOn() ? ' Purchases are handled by Google Play.' : '')
+    : 'Progress saves on this device. Ads and purchases in this build are simulated.';
+  $('app-version').textContent = 'v' + ((BUILD && BUILD.version) || WEB_VERSION);
+  $('set-sound').checked = S.settings.sound;
+  $('set-haptics').checked = S.settings.haptics;
+  $('set-telemetry').checked = S.settings.telemetry;
+  $('life-stats').innerHTML =
+    '<div><dt>Lifetime sunlight</dt><dd>' + fmt(S.lifetime) + '</dd></div>' +
+    '<div><dt>Reblooms</dt><dd>' + S.reblooms + '</dd></div>' +
+    '<div><dt>Merges</dt><dd>' + fmt(S.stats.merges) + '</dd></div>' +
+    '<div><dt>Time played</dt><dd>' + human(S.stats.play) + '</dd></div>';
+}
+function applyTelemetryVisibility() { $('telemetry').hidden = !S.settings.telemetry; }
+
+/* ---------- Offline earnings ---------- */
+let offlinePending = 0;
+function grantOffline(seconds, interactive) {
+  if (!(seconds > 0)) return;
+  S.boost = Math.max(0, S.boost - seconds);
+  const amount = baseSPS() * Math.min(seconds, CFG.OFFLINE_CAP) * CFG.OFFLINE_RATE;
+  if (amount < 1) return;
+  if (!interactive && !offlinePending) { earn(amount); return; }
+  offlinePending += amount;
+  $('off-time').textContent = human(seconds);
+  $('off-amt').textContent = fmt(offlinePending);
+  $('off-note').textContent = seconds > CFG.OFFLINE_CAP
+    ? 'Plants grow at half speed while you\'re away and rest after ' + human(CFG.OFFLINE_CAP) + '.'
+    : 'Plants grow at half speed while you\'re away, for up to ' + human(CFG.OFFLINE_CAP) + '.';
+  refreshAdDay();
+  $('off-double').hidden = S.ads.today >= CFG.AD_DAILY_LIMIT || !Monetization.adsReady();
+  openModal('modal-offline');
+}
+function collectOffline(mult) {
+  const amount = offlinePending * mult;
+  offlinePending = 0;
+  if (amount <= 0) return;
+  earn(amount);
+  const p = centerOf($('sunlight'));
+  floater(p.x, p.y + 20, '+' + fmt(amount) + ' ☀️', 'sun');
+  FX.sunburst(); Sfx.coin();
+  updateHUD(); save();
+}
+$('off-collect').addEventListener('click', () => { closeModal('modal-offline'); collectOffline(1); });
+$('off-double').addEventListener('click', async () => {
+  closeModal('modal-offline');
+  const ok = await Monetization.showRewarded('offline_double');
+  collectOffline(ok ? 2 : 1);
+});
+
+/* ---------- HUD ---------- */
+function updateHUD() {
+  setText('sunlight', fmt(Math.floor(S.sun)));
+  setText('sps', fmt(calculateSPS()) + '/s');
+  setText('gems', fmt(S.gems));
+  const boosted = S.boost > 0;
+  setText('boost-timer', boosted ? '2x (' + clock(S.boost) + ')' : '1x Speed');
+  toggleClass(boostBadge, 'active', boosted);
+  toggleClass(device, 'boosted', boosted);
+
+  const empty = emptyCells().length, cost = seedCost(), tier = seedTier();
+  setText('spawn-cost', fmt(cost));
+  toggleClass(spawnBtn, 'is-off', !empty || S.sun < cost);
+  const parts = [];
+  if (!empty) parts.push('Sanctuary full. Merge first!');
+  else {
+    if (tier > 1) parts.push('Sprouts as ' + FLORA[tier].name);
+    if (S.up.sower > 0) {
+      const iv = sowInterval(S.up.sower);
+      parts.push(S.sowT >= iv ? 'Wind Sower waits for ☀️ ' + fmt(cost / CFG.SOW_BANK_SHARE) : 'Wind Sower in ' + Math.ceil(iv - S.sowT) + 's');
+    }
+    if (!parts.length) parts.push('Fills an empty sanctuary plot');
+  }
+  setText('spawn-sub', parts.join(' · '));
+  sowBar.hidden = !(S.up.sower > 0);
+  if (S.up.sower > 0) sowFill.style.width = (clamp(S.sowT / sowInterval(S.up.sower), 0, 1) * 100).toFixed(1) + '%';
+
+  const st = adState();
+  setText('ad-sub', st === 'ready' ? (FREE_BOOST ? 'Free boost (+' : 'Rewarded Ad (+') + CFG.AD_GEMS + ' Gems)'
+    : st === 'cooldown' ? 'Ready in ' + clock((S.ads.cdUntil - Date.now()) / 1000)
+    : st === 'full' ? 'Boost full (' + clock(CFG.AD_BOOST_CAP) + ')'
+    : st === 'loading' ? (NATIVE ? NATIVE.adsStatusShort() : 'Loading…') : 'Daily limit reached');
+  toggleClass(adBtn, 'is-off', st !== 'ready');
+  toggleClass(adBtn, 'shine', st === 'ready' && !reduceMotion);
+
+  setText('vip-amt', fmt(surgeAmount()));
+  const vipPrice = Monetization.purchasesOn() ? Monetization.price() : null;
+  setText('vip-sub', 'VIP Action (' + CFG.VIP_GEMS + ' Gems' + (vipPrice ? ' / ' + vipPrice : '') + ')');
+  toggleClass(vipBtn, 'shine', S.gems >= CFG.VIP_GEMS && !reduceMotion);
+
+  if (offlinePending > 0) {
+    const canDouble = S.ads.today < CFG.AD_DAILY_LIMIT && Monetization.adsReady();
+    if ($('off-double').hidden === canDouble) $('off-double').hidden = !canDouble;
+  }
+  toggleClass(shopDot, 'show', anyUpgradeAffordable() || (S.highest >= MAX_TIER && spiritGain() > 0));
+  spiritChip.hidden = S.spirit <= 0;
+  if (S.spirit > 0) setText('spirit-chip', '✦ ' + S.spirit);
+  refreshGoal();
+  if (openSheet === 'shop') renderShop();
+}
+function updateTelemetry() {
+  setText('stat-merges', fmt(S.stats.merges));
+  setText('stat-ads', String(S.stats.ads));
+  setText('stat-iap', String(S.stats.iaps));
+  setText('stat-ltv', '$' + S.stats.ltv.toFixed(2));
+}
+
+/* ---------- Game loop ---------- */
+let lastFrame = 0, hudAcc = 0, moteAcc = 0, saveAcc = 0, idleAcc = 0;
+function markActive() { idleAcc = 0; }
+function emitMote() {
+  if (openSheet || modalStack.length) return;
+  const filled = [];
+  for (let i = 0; i < 16; i++) if (S.grid[i]) filled.push(i);
+  if (!filled.length) return;
+  const i = filled[(Math.random() * filled.length) | 0];
+  const a = cellCenter(i), b = centerOf($('sunlight'));
+  FX.mote(a.x, a.y - 8, b.x, b.y, FLORA[S.grid[i]].color, () => bump($('sunlight')));
+}
+function step(dt) {
+  const gain = calculateSPS() * dt;
+  if (gain > 0) earn(gain);
+  if (S.boost > 0) S.boost = Math.max(0, S.boost - dt);
+  S.stats.play += dt;
+
+  if (S.up.sower > 0) {                       // Wind Sower: auto-plants, paying the seed price
+    S.sowT += dt;
+    const iv = sowInterval(S.up.sower);
+    if (S.sowT >= iv) {
+      const empty = emptyCells(), cost = seedCost();
+      if (empty.length && cost <= S.sun * CFG.SOW_BANK_SHARE) { plantSeed(empty, cost, true); S.sowT = 0; }
+      else S.sowT = iv;
+    }
+  }
+  if (S.up.bees > 0 && !vipRunning) {         // Pollinator Bees: auto-merge
+    S.beeT += dt;
+    const iv = beeInterval(S.up.bees);
+    if (S.beeT >= iv) {
+      const p = findPair(lockedSet());
+      if (p) { const q = cellCenter(p[0]); floater(q.x, q.y, '🐝', 'bee'); mergeCells(p[0], p[1], 'bee'); S.beeT = 0; }
+      else S.beeT = iv;
+    }
+  }
+
+  moteAcc += dt;
+  const moteEvery = reduceMotion ? 2.5 : S.boost > 0 ? 0.3 : 0.55;
+  if (moteAcc >= moteEvery) { moteAcc = 0; emitMote(); }
+  idleAcc += dt;
+  if (idleAcc >= CFG.HINT_IDLE && !openSheet && !modalStack.length && !drag) {
+    idleAcc = 0;
+    const p = findPair(lockedSet());
+    if (p) { animateCell(p[0], 'hint'); animateCell(p[1], 'hint'); }
+  }
+  hudAcc += dt;
+  if (hudAcc >= 0.1) { hudAcc = 0; updateHUD(); }
+  saveAcc += dt;
+  if (saveAcc >= 5) { saveAcc = 0; save(); }
+}
+function frame(now) {
+  let dt = (now - lastFrame) / 1000;
+  lastFrame = now;
+  if (!(dt > 0)) dt = 0;
+  if (dt > 0.5) dt = 0.5;
+  if (!document.hidden) step(dt);
+  FX.update(dt);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Wiring ---------- */
+spawnBtn.addEventListener('click', spawnFlora);
+adBtn.addEventListener('click', triggerRewardedAd);
+vipBtn.addEventListener('click', triggerWebShopBundle);
+rbBtn.addEventListener('click', rebloom);
+$('btn-shop').addEventListener('click', () => openSheetById('shop'));
+$('btn-codex').addEventListener('click', () => openSheetById('codex'));
+$('btn-settings').addEventListener('click', () => openSheetById('settings'));
+$('backdrop').addEventListener('click', closeSheets);
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeSheets));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modalStack.length) closeSheets(); });
+document.addEventListener('pointerdown', () => Sfx.unlock(), { capture: true });
+$('set-sound').addEventListener('change', e => { S.settings.sound = e.target.checked; if (S.settings.sound) Sfx.tap(); save(); });
+$('set-haptics').addEventListener('change', e => { S.settings.haptics = e.target.checked; buzz('medium'); save(); });
+$('set-telemetry').addEventListener('change', e => { S.settings.telemetry = e.target.checked; applyTelemetryVisibility(); save(); });
+$('reset-btn').addEventListener('click', async () => {
+  const ok = await confirmDialog({
+    kicker: 'Reset', emoji: '🍂', title: 'Reset all progress?',
+    body: 'Plants, sunlight, gems, Spirit Seeds and your Herbarium will be erased from this device. This can\'t be undone.',
+    ok: 'Erase everything', okClass: 'btn-danger', cancel: 'Keep my sanctuary',
+  });
+  if (!ok) return;
+  resetting = true;
+  Store.clear();
+  const keep = S.settings;
+  S = defaultState();
+  S.settings = keep;
+  resetting = false;
+  sel = null; cancelDrag(); closeSheets();
+  discQueue.length = 0; offlinePending = 0;
+  renderGrid(true); applyBiome(); updateTelemetry(); applyTelemetryVisibility(); updateHUD();
+  openModal('modal-intro');
+  save();
+});
+$('intro-go').addEventListener('click', () => {
+  Sfx.unlock(); Sfx.reward();
+  S.introDone = true;
+  closeModal('modal-intro');
+  markActive(); save();
+});
+let hiddenAt = 0;
+function onHidden() {
+  if (hiddenAt) return;
+  hiddenAt = Date.now();
+  save(true);
+}
+function onVisible() {
+  lastFrame = performance.now();
+  if (!hiddenAt) return;
+  const away = (Date.now() - hiddenAt) / 1000;
+  hiddenAt = 0;
+  if (away <= 1) return;
+  if (externalFlow || Date.now() < externalGrace) {   // an ad or the purchase sheet covered the game:
+    S.boost = Math.max(0, S.boost - away);              // count it as play time, no "welcome back" card
+    earn(baseSPS() * Math.min(away, CFG.OFFLINE_CAP));
+    updateHUD();
+    return;
+  }
+  grantOffline(away, away >= CFG.OFFLINE_MIN);
+}
+document.addEventListener('visibilitychange', () => (document.hidden ? onHidden() : onVisible()));
+window.addEventListener('pagehide', () => save(true));
+// Android back button: close the top layer first; native.js minimizes the app when this returns false.
+function handleBack() {
+  if (modalStack.includes('modal-ad')) return true;
+  if (modalStack.includes('modal-confirm')) { $('cf-cancel').click(); return true; }
+  if (modalStack.includes('modal-discovery')) { $('disc-ok').click(); return true; }
+  if (modalStack.includes('modal-offline')) { $('off-collect').click(); return true; }
+  if (modalStack.includes('modal-intro')) { $('intro-go').click(); return true; }
+  if (openSheet) { closeSheets(); Sfx.tap(); return true; }
+  if (sel !== null || drag) { sel = null; cancelDrag(); return true; }
+  return false;
+}
+$('privacy-options').addEventListener('click', () => { if (NATIVE) NATIVE.showPrivacyOptions(); });
+if (IS_APP) document.addEventListener('contextmenu', e => e.preventDefault());
+window.FloraGame = { handleBack, onPause: onHidden, onResume: onVisible, deliverPurchase, ready: false };
+window.addEventListener('resize', () => FX.resize());
+device.addEventListener('scroll', () => { device.scrollTop = 0; device.scrollLeft = 0; });   // older browsers without overflow: clip
+if (window.ResizeObserver) new ResizeObserver(() => FX.resize()).observe(device);
+
+/* ---------- Boot ---------- */
+function initGame(hotState) {               // v1 name kept
+  const saved = sanitize(hotState || Store.read());
+  S = saved || defaultState();
+  buildGrid();
+  buildShop();
+  FX.resize();
+  setText('ad-main', (FREE_BOOST ? '☀️' : '🎬') + ' 2x Sun Boost (' + Math.round(CFG.AD_BOOST_SECONDS / 60) + 'm)');
+  if (FREE_BOOST) $('off-double').textContent = '☀️ Collect ×2';
+  renderGrid(true);
+  applyBiome();
+  updateTelemetry();
+  applyTelemetryVisibility();
+  updateHUD();
+  if (!S.introDone) openModal('modal-intro');
+  else if (saved && !hotState) {
+    const away = (Date.now() - S.lastSeen) / 1000;
+    if (away > 1) grantOffline(away, away >= CFG.OFFLINE_MIN);
+  }
+  requestAnimationFrame(t => { lastFrame = t; requestAnimationFrame(frame); });
+  window.FloraGame.ready = true;
+  if (NATIVE) NATIVE.appReady();
+}
+
+// Debug handle for the console and automated tests.
+window.FloraMerge = {
+  get state() { return S; }, CFG, FLORA, seedCost, spiritGain, calculateSPS,
+  mergeCells, resolveMove, spawnFlora, findPair, save,
+  refresh() { renderGrid(true); applyBiome(); updateTelemetry(); updateHUD(); },
+};
+
+// Keep the garden across live updates when hosted as a claude.ai artifact; standalone builds skip this.
+const hot = window.claude && window.claude.hot;
+if (hot && typeof hot.snapshot === 'function') { try { hot.snapshot(() => ({ state: S })); } catch (e) { /* ignore */ } }
+const start = data => initGame(data && data.state ? data.state : null);
+async function bootApp() {
+  // The app restores its native backup if the WebView's storage was wiped.
+  if (!Store.readRaw()) {
+    try {
+      const raw = await NATIVE.restoreBackup();
+      if (raw) localStorage.setItem(CFG.SAVE_KEY, raw);
+    } catch (e) { /* no backup yet */ }
+  }
+  start({});
+}
+if (NATIVE) bootApp();
+else if (hot && typeof hot.ready === 'function') hot.ready(start);
+else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>

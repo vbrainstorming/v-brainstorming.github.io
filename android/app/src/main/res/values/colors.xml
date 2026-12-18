@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The game's night-garden colours -->
+    <color name="night">#0F2027</color>
+    <color name="ic_bg">#12303C</color>
+</resources>

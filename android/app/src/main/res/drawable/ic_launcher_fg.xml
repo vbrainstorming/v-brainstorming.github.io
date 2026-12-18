@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flora Merge icon (drawn by tools: see README). 108 x 108 adaptive-icon canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M32.5,44 a21.5,21.5 0 1,0 43.0,0 a21.5,21.5 0 1,0 -43.0,0 Z" android:strokeColor="#FFFDE68A" android:strokeAlpha="0.5" android:strokeWidth="1.5" android:fillColor="#00000000" />
+    <path android:pathData="M37,44 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0 Z" android:fillColor="#FFFBBF24" />
+    <path android:pathData="M31,82 C37,72.5 71,72.5 77,82 C70,85.5 38,85.5 31,82 Z" android:fillColor="#FF1E5B3A" />
+    <path android:pathData="M54,77 C54,70 53.2,63 54,56" android:strokeColor="#FF4ADE80" android:strokeWidth="4.2" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M53.6,61 C46.5,62 38,57.5 36.5,48.5 C45.5,46.8 52.8,51.5 53.6,61 Z" android:fillColor="#FF4ADE80" />
+    <path android:pathData="M54.4,56.5 C60.5,55.6 69.5,50 72.5,39.5 C62,38 55,45 54.4,56.5 Z" android:fillColor="#FF86EFAC" />
+</vector>

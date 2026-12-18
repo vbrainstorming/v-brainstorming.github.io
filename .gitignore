@@ -1,0 +1,18 @@
+# Android build output and local files
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+# Made from web/index.html by tools/build-app-web.mjs
+android/app/src/main/assets/www/
+# Signing keys and builds never go in this public repository
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
+*.apks
+*.idsig
+*password*.txt

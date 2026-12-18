@@ -1,0 +1,68 @@
+name: Android build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "android/**"
+      - "tools/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: gradle/actions/wrapper-validation@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check the game's script
+        run: |
+          node -e "
+            const fs = require('fs');
+            const html = fs.readFileSync('web/index.html', 'utf8');
+            const m = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
+            if (!m) { console.error('game script not found'); process.exit(1); }
+            fs.writeFileSync(process.env.RUNNER_TEMP + '/game.js', m[1]);
+          "
+          node --check "$RUNNER_TEMP/game.js"
+          node --check android/app-web/native.js
+
+      - name: Put the game into the app
+        run: node tools/build-app-web.mjs
+
+      - name: Build the Play bundle (unsigned)
+        working-directory: android
+        env:
+          FLORA_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace bundleRelease
+
+      - name: Name it by its version
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/flora-merge-1.0.0-${{ github.run_number }}-unsigned.aab"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flora-merge-${{ github.run_number }}
+          if-no-files-found: error
+          retention-days: 30
+          path: out/*.aab
