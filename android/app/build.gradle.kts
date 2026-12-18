@@ -17,6 +17,11 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            // The phone test copy: its own app id, so it installs next to the Play version.
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+        }
         getByName("release") {
             // The bundle comes out unsigned: it is signed afterwards with the Play upload key,
             // which never goes in this public repository (see README.md, "Signing").

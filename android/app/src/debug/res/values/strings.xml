@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The phone test copy sits next to the Play version, under its own name. -->
+    <string name="app_name">Flora test</string>
+</resources>

@@ -13,7 +13,9 @@ grow the World Tree and Rebloom your sanctuary.
 ## Building
 
 Every push to `main` that touches the game or the app runs **Android build** on GitHub
-Actions (free for a public repository) and attaches the Play bundle (`.aab`) to the run.
+Actions (free for a public repository). The newest build is kept on the **`builds`** branch:
+the unsigned Play bundle (`.aab`) and a phone test copy (`.apk`, "Flora test", which installs
+next to the Play version).
 
 On a computer: `node tools/build-app-web.mjs`, then `cd android && ./gradlew bundleRelease`
 (or open `android/` in Android Studio).

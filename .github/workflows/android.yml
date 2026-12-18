@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # to keep the newest build on the "builds" branch
 
 jobs:
   build:
@@ -46,23 +46,47 @@ jobs:
       - name: Put the game into the app
         run: node tools/build-app-web.mjs
 
-      - name: Build the Play bundle (unsigned)
+      - name: Build the Play bundle (unsigned) and the phone test copy
         working-directory: android
         env:
           FLORA_VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace bundleRelease
+          ./gradlew --no-daemon --stacktrace bundleRelease assembleDebug
 
-      - name: Name it by its version
+      - name: Name them by their version
         run: |
+          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/app/build.gradle.kts)
           mkdir -p out
-          cp android/app/build/outputs/bundle/release/app-release.aab "out/flora-merge-1.0.0-${{ github.run_number }}-unsigned.aab"
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/flora-merge-$V-${{ github.run_number }}-unsigned.aab"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/flora-merge-$V-${{ github.run_number }}-phone-test.apk"
           ls -la out
+
+      - name: Keep the newest build on the "builds" branch
+        if: github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf "$RUNNER_TEMP/builds" && mkdir "$RUNNER_TEMP/builds" && cp out/* "$RUNNER_TEMP/builds/"
+          cd "$RUNNER_TEMP/builds"
+          {
+            echo "# Flora Merge: newest build"
+            echo
+            echo "Build ${{ github.run_number }}, from commit ${{ github.sha }} on main."
+            echo
+            echo "- \`*-unsigned.aab\`: the Play bundle, to be signed with the upload key before it goes to Google Play."
+            echo "- \`*-phone-test.apk\`: a test copy (\"Flora test\") that installs next to the Play version."
+          } > README.md
+          git init -q -b builds
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Build ${{ github.run_number }} from ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" builds
 
       - uses: actions/upload-artifact@v4
         with:
           name: flora-merge-${{ github.run_number }}
           if-no-files-found: error
           retention-days: 30
-          path: out/*.aab
+          path: out/*
