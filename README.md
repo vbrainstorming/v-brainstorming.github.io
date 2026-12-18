@@ -7,7 +7,8 @@ grow the World Tree and Rebloom your sanctuary.
 - **`android/`**: the Android app (package `com.floramerge.sanctuary`): the same game, offline,
   in a small WebView app with no libraries and no permissions.
 - **`tools/build-app-web.mjs`**: puts the game into the app (bundled fonts, the app bridge).
-- **`store/`**: Google Play material (the 512 px icon so far).
+- **`store/`**: everything for the Google Play listing: icon, feature graphic, five phone
+  screenshots, the listing text (`listing-en.md`) and the Play Console answers (`PLAY-CONSOLE.md`).
 - **`PRIVACY.md`**: the privacy policy, for the Play Console.
 
 ## Building
