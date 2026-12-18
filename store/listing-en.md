@@ -26,4 +26,4 @@ This early version is free, with no ads and nothing for sale.
 ## Graphics
 - App icon: `icon-512.png`
 - Feature graphic: `feature-graphic-1024x500.png`
-- Phone screenshots (1080 x 1920): `screenshots/1-welcome.png` … `screenshots/5-greenhouse.png`
+- Phone screenshots (1080 x 1920): `screenshots/1-gardens.png` … `screenshots/5-greenhouse.png`
